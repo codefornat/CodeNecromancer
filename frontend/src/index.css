@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --color-background: #09090F;
+  --color-surface: #12121C;
+  --color-accent: #8B5CF6;
+  --color-success: #22C55E;
+  --color-error: #EF4444;
+  --color-text: #F8FAFC;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+}
+
+code, pre, .mono {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+}

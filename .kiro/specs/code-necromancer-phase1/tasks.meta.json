@@ -1,0 +1,484 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Verify environment and create Python virtual environment": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181009
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901187675
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901379887
+      }
+    ],
+    "2.1 Create `README.md` at the repository root": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181398
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901383982
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901794934
+      }
+    ],
+    "2.2 Create `LICENSE` with MIT licence text (copyright holder: project author, year: current year)": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181511
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901388073
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901799188
+      }
+    ],
+    "2.3 Create `.gitignore` at the repository root": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181685
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901392157
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901803177
+      }
+    ],
+    "2.4 Create `KIRO_USAGE.md` at the repository root": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181743
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901398232
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901807122
+      }
+    ],
+    "3.1 Create `backend/` directory structure and `requirements.txt`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181833
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901811516
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902097361
+      }
+    ],
+    "3.2 Implement `app/config.py`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901181963
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902101181
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902156328
+      }
+    ],
+    "3.3 Implement `app/routers/health.py`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182037
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902105263
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902160428
+      }
+    ],
+    "3.4 Implement `app/main.py`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182101
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902164409
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902415870
+      }
+    ],
+    "3.5 Create `backend/.env.example`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182181
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902168518
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902421904
+      }
+    ],
+    "4.1 Create `tests/conftest.py` with a `TestClient` fixture": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182244
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902430205
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902459372
+      }
+    ],
+    "4.2 Write example-based tests in `tests/test_health.py`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182314
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902463556
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902862383
+      }
+    ],
+    "5. Checkpoint — backend passes all tests": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182369
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902866356
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902917175
+      }
+    ],
+    "6.1 Scaffold the Vite + React + TypeScript project": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182423
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902920715
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903582431
+      }
+    ],
+    "6.2 Install fonts and configure `frontend/package.json` scripts": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182485
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903586789
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903746344
+      }
+    ],
+    "6.3 Configure the Vite dev proxy and environment variables": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182556
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903590893
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903750047
+      }
+    ],
+    "7. Implement the API client (`src/api/client.ts`)": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182633
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903753627
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795904094855
+      }
+    ],
+    "8.1 Set up React Router and `App.tsx`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182720
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795904098881
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795904911513
+      }
+    ],
+    "8.2 Implement `src/components/layout/Layout.tsx`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182800
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795904917335
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795906696631
+      }
+    ],
+    "8.3 Implement `src/components/layout/Sidebar.tsx`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182869
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795904922364
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795906701519
+      }
+    ],
+    "9. Implement shared UI state components": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901182946
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795904927158
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795906706366
+      }
+    ],
+    "10.1 Implement `src/pages/LandingPage.tsx`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901183007
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795906710632
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907014413
+      }
+    ],
+    "10.2 Implement `src/pages/DashboardPage.tsx`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901183073
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795906715081
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907019789
+      }
+    ],
+    "11. Create steering documents under `.kiro/steering/`": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901183135
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907024580
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907448068
+      }
+    ],
+    "12. Checkpoint — full stack build and test verification": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901183199
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907452254
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907687790
+      }
+    ],
+    "13. Git setup and `.kiro` tracking verification": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901183269
+      },
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907691774
+      }
+    ],
+    "2. Create repository hygiene files": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795901807237
+      }
+    ],
+    "3. Initialize and configure the FastAPI backend": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902422021
+      }
+    ],
+    "4. Write backend tests (pytest + Hypothesis)": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795902862480
+      }
+    ],
+    "6. Initialize the React/TypeScript/Vite frontend": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795903750140
+      }
+    ],
+    "8. Implement Layout, Sidebar, and routing": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795906701715
+      }
+    ],
+    "10. Implement LandingPage and DashboardPage": [
+      {
+        "executionId": "580bc73e-9bb0-4c11-99d7-f2cab0c34c47",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1795907020111
+      }
+    ]
+  }
+}
