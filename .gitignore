@@ -30,3 +30,28 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Phase 4A: environment files (keep the committed examples)
+.env.*
+!.env.example
+
+# Phase 4A: keys and credentials
+*.pem
+*.key
+credentials*
+secrets*
+
+# Phase 4A: databases
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Phase 4A: runtime data, workspaces, uploaded repositories and exported archives
+# (this also covers backend/data/workspaces/ and backend/data/**/*.zip)
+backend/data/
+
+# Test output
+.pytest_cache/
+pytest_output.txt

@@ -1,0 +1,32 @@
+.resurrection-selector { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+.resurrection-selector .field { flex: 1 1 260px; max-width: 600px; }
+.resurrection-section { margin-top: 20px; }
+.resurrection-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.resurrection-score { background: radial-gradient(ellipse at 50% 0%, #35204588, transparent 80%), #12121c; }
+.resurrection-score > strong { display: block; font-size: clamp(22px, 3vw, 36px); letter-spacing: -.04em; margin: 16px 0; overflow-wrap: anywhere; }
+.resurrection-score small { font-size: 12px; font-weight: 400; color: #aba0be; margin-left: 8px; }
+.resurrection-score > span { font-size: 12px; text-transform: capitalize; }
+.change-improved { color: #98dfb8; }
+.change-regressed { color: #f3a6b6; }
+.change-unavailable { color: #d6be8d; }
+.change-unchanged, .change-changed { color: #b9accd; }
+.resurrection-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.resurrection-categories .category-top > strong { text-transform: capitalize; }
+.comparison-bar { display: grid; grid-template-columns: 42px minmax(0, 1fr) 78px; align-items: center; gap: 8px; margin: 8px 0; font-size: 10px; color: #bcb1cd; }
+.comparison-bar > span:last-child { text-align: right; }
+.score-track.after span { background: linear-gradient(90deg, #417d70, #99dcb9); }
+.resurrection-findings { margin-top: 18px; }
+.resurrection-findings table { table-layout: fixed; min-width: 540px; }
+.resurrection-findings td > p { margin: 9px 0; }
+.resurrection-findings code { overflow-wrap: anywhere; }
+.resurrection-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.resurrection-files details { max-height: 280px; overflow: auto; }
+.resurrection-files code { overflow-wrap: anywhere; }
+.resurrection-timeline { list-style: none; max-height: 350px; overflow-y: auto; margin: 20px 0; padding-left: 16px; border-left: 2px solid #5b3d7e; }
+.resurrection-timeline li + li { margin-top: 10px; }
+.resurrection-timeline button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 5px; border-radius: 7px; padding: 12px; background: #1b1726; cursor: pointer; border: 1px solid #34293f; }
+.resurrection-timeline button.selected { border-color: #b28ae9; background: #2a1f38; }
+.resurrection-timeline strong { font-size: 13px; overflow-wrap: anywhere; }
+.resurrection-timeline time, .resurrection-timeline button > span:not(.eyebrow) { color: #b3a8c4; font-size: 10px; }
+.resurrection-report .report-heading h2 { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .resurrection-scores, .resurrection-categories, .resurrection-files { grid-template-columns: 1fr; } }

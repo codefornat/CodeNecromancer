@@ -16,13 +16,13 @@ interface ComingSoonItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/' },
-  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Code Autopsy', to: '/dashboard' },
+  { label: 'AI Recovery', to: '/recovery' },
+  { label: 'Software DNA', to: '/architecture' },
+  { label: 'Verified Resurrection', to: '/resurrection' },
 ]
 
 const COMING_SOON_ITEMS: ComingSoonItem[] = [
-  { label: 'Repository Analysis' },
-  { label: 'AI Recovery' },
-  { label: 'Architecture View' },
   { label: 'Documentation' },
 ]
 
@@ -31,7 +31,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     <aside
       className={[
         'fixed inset-y-0 left-0 z-30 w-60 flex flex-col',
-        'md:static md:z-auto md:flex',
+        'md:sticky md:top-0 md:h-screen md:z-auto md:flex md:shrink-0',
         isOpen ? 'flex' : 'hidden md:flex',
         'transition-transform duration-200',
       ].join(' ')}
@@ -88,7 +88,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Coming soon section */}
         <div className="mt-6">
-          <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: '#4a4a6a' }}>
+          <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-widest" style={{ color: '#9d94af' }}>
             Coming Soon
           </p>
           <ul role="list" className="space-y-1">
@@ -97,10 +97,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <span
                   aria-disabled="true"
                   className="flex items-center gap-2 px-3 py-2 rounded-md text-sm cursor-not-allowed select-none"
-                  style={{ color: '#4a4a6a' }}
+                  style={{ color: '#9d94af' }}
                 >
                   {item.label}
-                  <span className="ml-auto text-xs px-1.5 py-0.5 rounded" style={{ backgroundColor: '#1e1e30', color: '#4a4a6a' }}>
+                  <span className="ml-auto text-xs px-1.5 py-0.5 rounded" style={{ backgroundColor: '#1e1e30', color: '#aaa0bb' }}>
                     Soon
                   </span>
                 </span>
@@ -111,8 +111,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="px-5 py-3 text-xs border-t" style={{ borderColor: '#2a2a3a', color: '#4a4a6a' }}>
-        Phase 1 — Scaffold
+      <div className="px-5 py-3 text-xs border-t" style={{ borderColor: '#2a2a3a', color: '#aaa0bb' }}>
+        Phase 3C · Verified Resurrection
       </div>
     </aside>
   )

@@ -1,0 +1,2 @@
+# The demo references requests as an external import.
+# CodeNecromancer neither installs nor verifies this dependency.

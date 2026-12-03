@@ -1,0 +1,1 @@
+"""Static comparison demo package."""

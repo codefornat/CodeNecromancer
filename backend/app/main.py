@@ -9,7 +9,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 
 from app.config import settings
-from app.routers import health
+from app.routers import health, projects, recovery, resurrection
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept"],
 )
 
@@ -76,3 +76,6 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 # Mount routers
 app.include_router(health.router, prefix="/api")
+app.include_router(projects.router, prefix="/api")
+app.include_router(recovery.router, prefix="/api")
+app.include_router(resurrection.router, prefix="/api")

@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --color-background: #09090F;
   --color-surface: #12121C;
   --color-accent: #8B5CF6;
   --color-success: #22C55E;
   --color-error: #EF4444;
   --color-text: #F8FAFC;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #c4a1ff;
+  outline-offset: 3px;
 }
 
 body {

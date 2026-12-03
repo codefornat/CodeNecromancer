@@ -175,7 +175,7 @@ Build the foundational scaffold for the CodeNecromancer platform: a FastAPI back
   - Run `npm run lint` in `frontend/` — must exit 0 with no errors
   - Ensure all tests pass, ask the user if questions arise.
 
-- [-] 13. Git setup and `.kiro` tracking verification
+- [x] 13. Git setup and `.kiro` tracking verification
   - Initialize `git init` at the repo root if not already done
   - Stage and verify: `git ls-files .kiro` lists the spec and steering docs
   - Run `git check-ignore -v .kiro/` — no output expected (`.kiro/` must not be ignored)

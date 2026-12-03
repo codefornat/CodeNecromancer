@@ -11,11 +11,13 @@ const FEATURES: FeatureRow[] = [
   { feature: 'FastAPI health endpoint', status: 'live', phase: 'Phase 1' },
   { feature: 'React/Vite frontend', status: 'live', phase: 'Phase 1' },
   { feature: 'Frontend–backend communication', status: 'live', phase: 'Phase 1' },
-  { feature: 'Repository import', status: 'planned', phase: 'Phase 2' },
-  { feature: 'Static code analysis', status: 'planned', phase: 'Phase 2' },
-  { feature: 'Health scoring', status: 'planned', phase: 'Phase 2' },
-  { feature: 'AI recovery recommendations', status: 'planned', phase: 'Phase 2+' },
-  { feature: 'Architecture visualization', status: 'planned', phase: 'Phase 2+' },
+  { feature: 'Secure ZIP repository import', status: 'live', phase: 'Phase 2' },
+  { feature: 'Static Python analysis', status: 'live', phase: 'Phase 2' },
+  { feature: 'Health scoring & findings', status: 'live', phase: 'Phase 2' },
+  { feature: 'Project history & demo analysis', status: 'live', phase: 'Phase 2' },
+  { feature: 'Resurrection Planner', status: 'live', phase: 'Phase 3A' },
+  { feature: 'Software DNA architecture map', status: 'live', phase: 'Phase 3B' },
+  { feature: 'Verified Resurrection comparisons', status: 'live', phase: 'Phase 3C' },
   { feature: 'Documentation generation', status: 'planned', phase: 'Phase 2+' },
 ]
 
@@ -31,8 +33,8 @@ export default function LandingPage() {
           Bringing Dead Code Back to Life.
         </p>
         <p className="text-base mb-8 leading-relaxed" style={{ color: 'rgba(248,250,252,0.55)' }}>
-          An AI-powered platform for diagnosing, understanding, and modernizing abandoned Python codebases.
-          Analyze code health, visualize architecture, and generate actionable recovery recommendations.
+          Diagnose and understand your Python codebase with secure repository import,
+          deterministic health scoring, and actionable static analysis findings.
         </p>
         <Link
           to="/dashboard"
@@ -42,7 +44,7 @@ export default function LandingPage() {
             color: '#fff',
           }}
         >
-          Go to Dashboard
+          Open Code Autopsy
         </Link>
       </div>
 
