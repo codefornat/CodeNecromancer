@@ -36,8 +36,8 @@ def test_line_changes_and_repeated_findings():
 
 
 def test_duplicate_identical_scopes_are_not_collapsed():
-    before = analyze({'a.py': b'def same():\n    pass\ndef same():\n    pass\n'})
-    after = analyze({'a.py': b'\n\ndef same():\n    """Documented."""\n    pass\ndef same():\n    pass\n'})
+    before = analyze({'a.py': b'"""M."""\ndef same():\n    pass\ndef same():\n    pass\n'})
+    after = analyze({'a.py': b'"""M."""\n\n\ndef same():\n    """Documented."""\n    pass\ndef same():\n    pass\n'})
     changes = compare_snapshots(before, after)['findings']
     assert len([item for item in changes['persistent'] if item['after']['file'] == 'a.py']) == 1
     assert len([item for item in changes['resolved'] if item['finding']['file'] == 'a.py']) == 1

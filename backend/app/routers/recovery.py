@@ -1,10 +1,10 @@
 """Phase 3A recovery API, implemented by Codex. Checklist state is self-reported."""
 import sqlite3
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import storage
+from app import ownership, sessions, storage
 from app.planner import RecoveryPlan, generate_plan
 from app.providers import Availability, OllamaProvider
 
@@ -15,21 +15,13 @@ def get_provider() -> OllamaProvider:
     return OllamaProvider()
 
 
-def require_project(project_id: str) -> dict:
-    project = storage.get_project(project_id)
-    if project is None:
-        raise HTTPException(404, "Project not found")
-    return project
-
-
 @router.get("/ai/availability", response_model=Availability)
 def availability() -> Availability:
     return get_provider().availability()
 
 
 @router.post("/projects/{project_id}/recovery-plan", response_model=RecoveryPlan, status_code=201)
-def create_plan(project_id: str) -> dict:
-    project = require_project(project_id)
+def create_plan(project_id: str, _isolation: None = Depends(sessions.require_isolation_healthy), project: dict = Depends(ownership.require_owned_project)) -> dict:
     content = generate_plan(project["analysis"], get_provider())
     try:
         return storage.save_plan(project_id, content.model_dump())
@@ -38,8 +30,7 @@ def create_plan(project_id: str) -> dict:
 
 
 @router.get("/projects/{project_id}/recovery-plan", response_model=RecoveryPlan)
-def latest_plan(project_id: str) -> dict:
-    require_project(project_id)
+def latest_plan(project_id: str, project: dict = Depends(ownership.require_owned_project)) -> dict:
     plan = storage.get_plan(project_id)
     if plan is None:
         raise HTTPException(404, "No recovery plan yet")
@@ -52,7 +43,7 @@ class ProgressUpdate(BaseModel):
 
 
 @router.post("/projects/{project_id}/recovery-plan/{plan_id}/progress", response_model=RecoveryPlan)
-def update_progress(project_id: str, plan_id: str, body: ProgressUpdate) -> dict:
+def update_progress(project_id: str, plan_id: str, body: ProgressUpdate, project: dict = Depends(ownership.require_owned_project)) -> dict:
     plan = storage.get_plan(project_id, plan_id)
     if plan is None:
         raise HTTPException(404, "Recovery plan not found")

@@ -341,6 +341,8 @@ Phase 4A "Resurrection Workshop" adds an interactive environment to CodeNecroman
 20. THE test suite SHALL include Windows tests for junctions created with `mklink /J` (skipped only when creation is unavailable), reparse points, case-insensitive name collisions, trailing dots and spaces, reserved device names, alternate data streams, 8.3 short names and long-path prefixes.
 21. THE test suite SHALL include tests of the Resurrection_Progress formula for zero original Findings, all resolved, none resolved, newly introduced Findings, file removal and unverifiable Findings.
 22. THE test suite SHALL include tests for `source_immutable`, `source_integrity_error` and for reimport creating a new Project.
+23. THE test suite SHALL include tests that public-mode startup fails, with an error message containing no secret value, for each of: a missing or shorter than 32 byte `NECROMANCER_SESSION_SECRET`, an empty or wildcard CORS origin list, an unreachable database and a worker count above 1, and that local mode logs a warning for each instead of failing (Requirement 13 criterion 26).
+24. THE test suite SHALL include tests that an archive over the file-count limit returns HTTP 413 with code `archive_too_many_files` and an archive over the uncompressed-size limit returns HTTP 413 with code `archive_uncompressed_too_large` on every upload route (Requirement 11 criterion 21).
 
 ### Requirement 11: Security
 
@@ -368,6 +370,7 @@ Phase 4A "Resurrection Workshop" adds an interactive environment to CodeNecroman
 18. IF an archive entry name has a path segment that is a reserved device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, with or without extension), ends in a dot or space, contains `:`, or has the form of an 8.3 short name containing `~` followed by digits, THEN THE Backend SHALL reject the import with HTTP 400.
 19. IF two archive entry names are equal after case folding, THEN THE Backend SHALL reject the import with HTTP 400 and code `name_collision`.
 20. THE Backend SHALL compare paths for Workspace confinement using normalised case on Windows, SHALL handle the `\\?\` long-path prefix explicitly, and SHALL reject any path longer than the configured maximum path length.
+21. IF an archive exceeds the `read_archive` file-count limit or uncompressed-size limit, THEN THE Backend SHALL reject the import with HTTP 413 and code `archive_too_many_files` for the file count or `archive_uncompressed_too_large` for the uncompressed size, on every upload route that maps `UnsafeArchive`. The code `archive_too_large` remains reserved for the per-Workspace byte quota of Requirement 2 criterion 7, and the Frontend SHALL display a specific message for each of these codes.
 
 ### Requirement 12: Verification and Constraints
 
@@ -415,6 +418,7 @@ Phase 4A "Resurrection Workshop" adds an interactive environment to CodeNecroman
 23. THE Backend SHALL run as a single worker process for the initial deployment, THE README SHALL document `--workers 1`, and the Backend SHALL refuse to start in Public_Mode and log a warning in Local_Mode WHEN `WEB_CONCURRENCY` or `NECROMANCER_WORKERS` is greater than 1.
 24. THE in-memory rate limiting of criterion 16 SHALL be valid only for a single worker, and shared SQLite-backed rate limiting for multiple workers is outside Phase 4A.
 25. THE Backend SHALL enforce the per-Session quotas of criterion 14 through the atomic reservation of Requirement 2 criterion 32.
+26. WHILE Deployment_Mode is `public`, THE Backend SHALL refuse to start, with a clear error message that contains no secret value, WHEN `NECROMANCER_SESSION_SECRET` is missing or shorter than 32 bytes, the allowed CORS origin list is empty or contains a wildcard, the database is unreachable, or more than one worker is configured (criterion 23). WHILE Deployment_Mode is `local`, THE Backend SHALL log a warning for each of these conditions and SHALL start.
 
 ### Requirement 14: Git Baseline
 

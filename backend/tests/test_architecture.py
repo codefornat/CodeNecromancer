@@ -15,7 +15,7 @@ def architecture(files):
 
 
 def test_internal_imports_and_metrics():
-    result = architecture({"main.py": b"import helper as h\nfrom helper import C\n", "helper.py": b"class C:\n    def run(self):\n        if True:\n            pass\n"})
+    result = architecture({"main.py": b"import helper as h\nfrom helper import C\n", "helper.py": b'"""Helper."""\nclass C:\n    def run(self):\n        if True:\n            pass\n'})
     assert {(item["source"], item["target"]) for item in result["internal_dependencies"]} == {("main.py", "helper.py")}
     helper = next(item for item in result["modules"] if item["module"] == "helper")
     assert helper["functions"] == 1 and helper["classes"] == 1

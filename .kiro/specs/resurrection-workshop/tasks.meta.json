@@ -30,6 +30,346 @@
         "executionId": "714e8b36-1418-4a41-a1b4-50b7c07ac90e",
         "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
         "timestamp": 1796265715029
+      },
+      {
+        "executionId": "714e8b36-1418-4a41-a1b4-50b7c07ac90e",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796265813901
+      }
+    ],
+    "1.4 Checkpoint - M1 verification": [
+      {
+        "executionId": "714e8b36-1418-4a41-a1b4-50b7c07ac90e",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796265819782
+      },
+      {
+        "executionId": "714e8b36-1418-4a41-a1b4-50b7c07ac90e",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796265948598
+      }
+    ],
+    "1. M1: Git baseline and regression verification": [
+      {
+        "executionId": "714e8b36-1418-4a41-a1b4-50b7c07ac90e",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796265948786
+      }
+    ],
+    "2.1 Add configuration and environment variables": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266344072
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266481728
+      }
+    ],
+    "2.2 Add additive Workshop and session tables": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266481994
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266659013
+      }
+    ],
+    "2.6 Extend archive name validation in `backend/app/archive.py`": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266659327
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266948126
+      }
+    ],
+    "2.3 Implement `backend/app/sessions.py`": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796266948440
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796267546779
+      }
+    ],
+    "2.4 Wire middleware and startup checks in `backend/app/main.py`": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796267547663
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796267772770
+      }
+    ],
+    "2.5 Implement `backend/app/ownership.py` and apply it to every existing and new endpoint": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796267773501
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796272281014
+      }
+    ],
+    "2.8 Implement atomic quotas in `backend/app/sessions.py`": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796272281441
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796272609484
+      }
+    ],
+    "2.14 Minimal workspace lock and lease infrastructure": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796272610059
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796272800470
+      }
+    ],
+    "2.7 Implement `backend/app/workspace.py` storage, confinement and cleanup": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796272800916
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796273697557
+      }
+    ],
+    "2.9 Add the Workshop router skeleton in `backend/app/routers/workshop.py`": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796273698227
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796274073765
+      }
+    ],
+    "2.10 Write Property 2 test: path confinement": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796274074192
+      },
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796274297123
+      }
+    ],
+    "2.11 Write session isolation and CSRF tests": [
+      {
+        "executionId": "3ede977c-721c-4a61-9d05-0fe827a6b3ec",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796274297784
+      },
+      {
+        "executionId": "3f3a6dc9-f1e6-4bce-a5df-fd26dc40bdc2",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796288684149
+      }
+    ],
+    "2.12 Write quota, lifecycle, source and Windows tests": [
+      {
+        "executionId": "3f3a6dc9-f1e6-4bce-a5df-fd26dc40bdc2",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796288685396
+      },
+      {
+        "executionId": "3f3a6dc9-f1e6-4bce-a5df-fd26dc40bdc2",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796289255844
+      }
+    ],
+    "2.13 Checkpoint - M2 verification": [
+      {
+        "executionId": "3f3a6dc9-f1e6-4bce-a5df-fd26dc40bdc2",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796289256501
+      },
+      {
+        "executionId": "3f3a6dc9-f1e6-4bce-a5df-fd26dc40bdc2",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796292688041
+      }
+    ],
+    "2. M2: Session isolation and secure workspace management (depends on M1)": [
+      {
+        "executionId": "3f3a6dc9-f1e6-4bce-a5df-fd26dc40bdc2",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796292688244
+      }
+    ],
+    "2.15 Pre-M3 corrections (public-mode startup validation and archive limit codes)": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796295729771
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796320627161
+      }
+    ],
+    "3.1 Add granular rule ids, ruleset version and new rules to `backend/app/analysis.py`": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796320633889
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796321604462
+      }
+    ],
+    "3.2 Add the alias layer and Resurrection Progress to `backend/app/comparison.py`": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796321610088
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796322412677
+      }
+    ],
+    "3.3 Create `backend/app/repairs/models.py` and repair persistence helpers": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796322413349
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796322887016
+      }
+    ],
+    "3.4 Implement docstring, final newline and unused import generators in `backend/app/repairs/deterministic.py`": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796322887318
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796323513728
+      }
+    ],
+    "3.6 Implement `backend/app/repairs/validator.py`": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796323514350
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796324201505
+      }
+    ],
+    "3.5 Implement token-aware trailing whitespace in `backend/app/repairs/deterministic.py`": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796324202020
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796325174711
+      }
+    ],
+    "3.7 Implement `backend/app/repairs/engine.py` generation and stale regeneration, plus endpoints": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796325183694
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796326893977
+      }
+    ],
+    "3.8 Write whitespace repair tests including Property 14": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796326894637
+      }
+    ],
+    "3.10 Write repair engine tests": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796326897152
+      }
+    ],
+    "3.9 Write rule, alias and progress tests": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796326903217
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796327436372
+      }
+    ],
+    "3.11 Checkpoint - M3 verification": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796327436674
+      },
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796335600529
+      }
+    ],
+    "3. M3: Deterministic repair generation and validation (depends on M2)": [
+      {
+        "executionId": "83ebbda9-3bed-428c-bccc-7ba929e4bb42",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796335600720
       }
     ]
   }

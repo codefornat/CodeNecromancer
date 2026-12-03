@@ -131,25 +131,97 @@ export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 
+const CODE_MESSAGES: Record<string, string> = {
+  archive_too_many_files: 'This archive contains too many files. Remove unneeded files and upload a smaller ZIP.',
+  archive_uncompressed_too_large: 'This archive is too large once unpacked. Remove large files and upload again.',
+  archive_too_large: 'This repository exceeds the per-workspace size limit. Upload a smaller repository.',
+  request_too_large: 'The upload is larger than the server accepts. Upload a smaller ZIP.',
+  invalid_name: 'The archive contains a file or folder name that is not allowed. Rename it and upload again.',
+  name_collision: 'The archive contains two paths that differ only by letter case or Unicode form. Rename one and upload again.',
+  path_too_long: 'The archive contains a path that is too long. Shorten the folder or file names and upload again.',
+  isolation_unavailable: 'Session isolation is unavailable on the server, so this feature is turned off for now.',
+  csrf_failed: 'Your session could not be verified. Refresh the page and try again.',
+  session_quota_exceeded: 'You have reached your session limit. Delete an existing project or workspace, or try again later.',
+  global_storage_exceeded: 'The server has run out of workspace storage. Try again later.',
+  workspace_capacity_reached: 'The server is at its workspace capacity. Try again later.',
+  reimport_required: 'This project has no workspace on the server. Import the repository again.',
+  source_immutable: 'The imported source of an existing project cannot be replaced. Import it as a new project.',
+}
+
+/** Typed API error: HTTP status, machine-readable code (or null) and a user-readable message. */
 export class ApiError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  code: string | null
+  constructor(status: number, message: string, code: string | null = null) {
     super(message)
     this.status = status
+    this.code = code
   }
+}
+
+function bodyCode(body: unknown): string | null {
+  if (body && typeof body === 'object' && 'code' in body && typeof (body as { code?: unknown }).code === 'string') return (body as { code: string }).code
+  return null
+}
+
+/** Build an ApiError from an error response body of the form {detail, code}. */
+export function apiErrorFrom(status: number, body: unknown): ApiError {
+  const code = bodyCode(body)
+  const mapped = code ? CODE_MESSAGES[code] : undefined
+  return new ApiError(status, mapped ?? responseError(status, body), code)
+}
+
+// Session and CSRF. The backend issues an HttpOnly session cookie and a CSRF token via
+// GET /api/session. The token is kept in memory only and fetched lazily on the first
+// state-changing request.
+const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+let csrfToken: string | null = null
+let csrfPending: Promise<string> | null = null
+
+async function getCsrfToken(refresh = false, signal?: AbortSignal): Promise<string> {
+  if (!refresh && csrfToken) return csrfToken
+  if (!csrfPending) {
+    csrfPending = (async () => {
+      const res = await fetch(`${BASE}/api/session`, { credentials: 'include', signal })
+      if (!res.ok) throw apiErrorFrom(res.status, await res.json().catch(() => null))
+      const body = await res.json() as { csrf_token?: unknown }
+      if (typeof body.csrf_token !== 'string') throw new Error('The backend returned an invalid session response.')
+      csrfToken = body.csrf_token
+      return body.csrf_token
+    })().finally(() => { csrfPending = null })
+  }
+  return csrfPending
+}
+
+function isCsrfFailure(status: number, body: unknown): boolean {
+  return status === 403 && !!body && typeof body === 'object' && (body as { code?: unknown }).code === 'csrf_failed'
 }
 
 /**
  * Typed fetch wrapper. Strips trailing slash from BASE, normalises path to
  * start with '/', and enforces a 10-second timeout via AbortController.
+ * Sends the session cookie, and on POST/PUT/PATCH/DELETE the CSRF headers; one
+ * 403 csrf_failed response triggers a token refresh and a single retry.
  */
 export async function apiFetch<T>(path: string, timeoutMs = 10_000, options: RequestInit = {}): Promise<T> {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
   const controller = new AbortController()
   const id = setTimeout(() => controller.abort(), timeoutMs)
+  const stateChanging = STATE_CHANGING.has((options.method ?? 'GET').toUpperCase())
+  const send = async (refresh: boolean) => {
+    const headers = new Headers(options.headers)
+    if (stateChanging) {
+      headers.set('X-Requested-With', 'XMLHttpRequest')
+      headers.set('X-CSRF-Token', await getCsrfToken(refresh, controller.signal))
+    }
+    return fetch(`${BASE}${normalizedPath}`, { ...options, headers, credentials: 'include', signal: controller.signal })
+  }
   try {
-    const res = await fetch(`${BASE}${normalizedPath}`, { ...options, signal: controller.signal })
-    if (!res.ok) throw new ApiError(res.status, responseError(res.status, await res.json().catch(() => null)))
+    let res = await send(false)
+    if (stateChanging && res.status === 403 && isCsrfFailure(res.status, await res.clone().json().catch(() => null))) {
+      res = await send(true)
+    }
+    if (!res.ok) throw apiErrorFrom(res.status, await res.json().catch(() => null))
     if (res.status === 204) return undefined as T
     return res.json() as Promise<T>
   } catch (error) {
@@ -205,28 +277,42 @@ export const deleteProject = (id: string) => apiFetch<void>(`/api/projects/${enc
 /** Send raw ZIP bytes; XHR provides real upload byte progress. */
 export function uploadProject(file: File, name: string, onProgress: (percent: number) => void, signal: AbortSignal, parentId?: string): Promise<Project> {
   return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    const abort = () => xhr.abort()
     const path = parentId ? `/api/projects/${encodeURIComponent(parentId)}/versions` : '/api/projects'
-    xhr.open('POST', `${BASE}${path}?name=${encodeURIComponent(name)}`)
-    xhr.setRequestHeader('Content-Type', 'application/zip')
-    xhr.timeout = 120_000
-    xhr.upload.onprogress = event => {
-      if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100))
+    const attempt = (refresh: boolean) => {
+      if (signal.aborted) { reject(new Error('Upload cancelled.')); return }
+      getCsrfToken(refresh, signal).then(token => {
+        if (signal.aborted) { reject(new Error('Upload cancelled.')); return }
+        const xhr = new XMLHttpRequest()
+        const abort = () => xhr.abort()
+        xhr.open('POST', `${BASE}${path}?name=${encodeURIComponent(name)}`)
+        xhr.withCredentials = true
+        xhr.setRequestHeader('Content-Type', 'application/zip')
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest')
+        xhr.setRequestHeader('X-CSRF-Token', token)
+        xhr.timeout = 120_000
+        xhr.upload.onprogress = event => {
+          if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100))
+        }
+        xhr.onload = () => {
+          let body: unknown
+          try { body = JSON.parse(xhr.responseText) } catch { body = null }
+          if (xhr.status >= 200 && xhr.status < 300 && body) resolve(body as Project)
+          else if (!refresh && isCsrfFailure(xhr.status, body)) attempt(true)
+          else reject(apiErrorFrom(xhr.status, body))
+        }
+        xhr.onerror = () => reject(new Error('Upload connection lost. Check the backend and refresh history before retrying.'))
+        xhr.ontimeout = () => reject(new Error('Upload timed out. The server may still finish analysis; refresh history before retrying.'))
+        xhr.onabort = () => reject(new Error('Upload cancelled.'))
+        xhr.onloadend = () => signal.removeEventListener('abort', abort)
+        signal.addEventListener('abort', abort, { once: true })
+        xhr.send(file)
+      }, error => {
+        if (signal.aborted) reject(new Error('Upload cancelled.'))
+        else if (error instanceof TypeError) reject(new Error('Upload connection lost. Check the backend and refresh history before retrying.'))
+        else reject(error instanceof Error ? error : new Error('Upload failed.'))
+      })
     }
-    xhr.onload = () => {
-      let body: unknown
-      try { body = JSON.parse(xhr.responseText) } catch { body = null }
-      if (xhr.status >= 200 && xhr.status < 300 && body) resolve(body as Project)
-      else reject(new Error(responseError(xhr.status, body)))
-    }
-    xhr.onerror = () => reject(new Error('Upload connection lost. Check the backend and refresh history before retrying.'))
-    xhr.ontimeout = () => reject(new Error('Upload timed out. The server may still finish analysis; refresh history before retrying.'))
-    xhr.onabort = () => reject(new Error('Upload cancelled.'))
-    xhr.onloadend = () => signal.removeEventListener('abort', abort)
-    signal.addEventListener('abort', abort, { once: true })
-    if (signal.aborted) { reject(new Error('Upload cancelled.')); return }
-    xhr.send(file)
+    attempt(false)
   })
 }
 
@@ -273,8 +359,8 @@ export const getVersions = (id: string) => apiFetch<VersionHistory>(`/api/projec
 export const getComparison = (original: string, recovered: string) => apiFetch<ComparisonResult>(`/api/projects/${encodeURIComponent(original)}/comparisons/${encodeURIComponent(recovered)}`)
 export const runResurrectionDemo = () => apiFetch<ComparisonResult>('/api/demo/resurrection', 120_000, { method: 'POST' })
 export async function downloadResurrectionReport(original: string, recovered: string, format: 'json' | 'markdown'): Promise<void> {
-  const response = await fetch(`${BASE}/api/projects/${encodeURIComponent(original)}/comparisons/${encodeURIComponent(recovered)}/report?format=${format}`)
-  if (!response.ok) throw new ApiError(response.status, responseError(response.status, await response.json().catch(() => null)))
+  const response = await fetch(`${BASE}/api/projects/${encodeURIComponent(original)}/comparisons/${encodeURIComponent(recovered)}/report?format=${format}`, { credentials: 'include' })
+  if (!response.ok) throw apiErrorFrom(response.status, await response.json().catch(() => null))
   const url = URL.createObjectURL(await response.blob())
   const anchor = document.createElement('a')
   anchor.href = url

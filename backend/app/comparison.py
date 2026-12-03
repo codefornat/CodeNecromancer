@@ -1,6 +1,8 @@
 """Codex Phase 3C deterministic comparison of immutable static-analysis snapshots."""
 from collections import defaultdict, deque
 
+from .analysis import NEW_IN_V2, RULE_ALIASES, RULESET_VERSION  # noqa: F401
+
 
 LIMITS = [
     "Verified means measured static changes, not runtime correctness, successful tests, or completed repairs.",
@@ -24,7 +26,7 @@ def change(before, after, compatible: bool = True, reason: str | None = None, di
             "status": "unavailable" if delta is None else "unchanged" if delta == 0 else "improved" if delta * direction > 0 else "regressed"}
 
 
-def compare_snapshots(before: dict, after: dict) -> dict:
+def compare_snapshots(before: dict, after: dict, include_progress: bool = False) -> dict:
     if not snapshot_ready(before) or not snapshot_ready(after):
         return {"available": False, "message": "Required snapshot hashes or matching metadata are missing. Reimport both repositories to create comparable snapshots.", "limitations": LIMITS}
     old, new = before["snapshot"], after["snapshot"]
@@ -55,18 +57,25 @@ def compare_snapshots(before: dict, after: dict) -> dict:
             files[kind].append(path)
     finding_compatible = method and old["finding_method"] == new["finding_method"]
     finding_changes = {"available": finding_compatible, "resolved": [], "persistent": [], "new": [], "unverifiable": [], "reason": None if finding_compatible else "Finding matching methods differ"}
-    invalid_a = {item["file"] for item in before["findings"] if item["category"] == "syntax"}
-    invalid_b = {item["file"] for item in after["findings"] if item["category"] == "syntax"}
+    versions_differ = old.get("ruleset_version", 1) != new.get("ruleset_version", 1)
+    findings_a, findings_b = before["findings"], after["findings"]
+    if versions_differ:
+        findings_a = [item for item in findings_a if item["rule_id"] not in NEW_IN_V2]
+        findings_b = [item for item in findings_b if item["rule_id"] not in NEW_IN_V2]
+        finding_changes["non_comparable_rules"] = sorted({item["rule_id"] for item in before["findings"] + after["findings"] if item["rule_id"] in NEW_IN_V2})
+    invalid_a = {item["file"] for item in findings_a if item["category"] == "syntax"}
+    invalid_b = {item["file"] for item in findings_b if item["category"] == "syntax"}
     def key(item: dict) -> tuple:
-        return item["file"], item["rule_id"], item["symbol_id"]
+        rule = RULE_ALIASES.get(item["rule_id"], item["rule_id"]) if versions_differ else item["rule_id"]
+        return item["file"], rule, item["symbol_id"]
     if finding_compatible:
         remaining = defaultdict(deque)
-        for item in after["findings"]:
+        for item in findings_b:
             if item["category"] != "syntax" and item["file"] in invalid_a:
                 finding_changes["unverifiable"].append({"side": "after", "finding": item, "reason": "Original file could not be parsed"})
             else:
                 remaining[key(item)].append(item)
-        for item in before["findings"]:
+        for item in findings_a:
             if item["category"] != "syntax" and item["file"] in invalid_b:
                 finding_changes["unverifiable"].append({"side": "before", "finding": item, "reason": "Recovered file could not be parsed"})
             elif remaining[key(item)]:
@@ -74,4 +83,21 @@ def compare_snapshots(before: dict, after: dict) -> dict:
             else:
                 finding_changes["resolved"].append({"finding": item, "reason": "file_removed" if item["file"] and item["file"] not in hashes_b else "no_longer_reported"})
         finding_changes["new"] = [item for queue in remaining.values() for item in queue]
-    return {"available": True, "message": "Static snapshots compared", "score": score, "categories": categories, "metrics": metrics, "findings": finding_changes, "files": files, "cycles": cycles, "limitations": LIMITS}
+    result = {"available": True, "message": "Static snapshots compared", "score": score, "categories": categories, "metrics": metrics, "findings": finding_changes, "files": files, "cycles": cycles, "limitations": LIMITS}
+    if include_progress:
+        result["resurrection_progress"] = resurrection_progress(finding_changes)
+    return result
+
+
+def resurrection_progress(findings: dict) -> dict:
+    """Share of original matched findings resolved. Pure function of the findings block; never touches score."""
+    if not findings["available"]:
+        return {"available": False, "status": "not_applicable", "reason": findings["reason"]}
+    resolved, persistent, new = len(findings["resolved"]), len(findings["persistent"]), len(findings["new"])
+    extra = {"file_removed": sum(1 for item in findings["resolved"] if item.get("reason") == "file_removed"),
+             "unverifiable": len(findings["unverifiable"]), "non_comparable_rules": list(findings.get("non_comparable_rules", []))}
+    if resolved + persistent == 0:
+        return {"available": True, "status": "not_applicable", "resolved": 0, "persistent": 0, "new_findings": new, "percent": None,
+                "net_findings_delta": -new, **extra, "reason": "The original analysis had no comparable findings"}
+    return {"available": True, "status": "measured", "resolved": resolved, "persistent": persistent, "new_findings": new,
+            "percent": round(100 * resolved / (resolved + persistent), 2), "net_findings_delta": resolved - new, **extra}

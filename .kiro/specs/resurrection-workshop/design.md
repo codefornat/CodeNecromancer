@@ -312,7 +312,7 @@ CREATE TABLE IF NOT EXISTS workspaces (
     original_sha256_manifest TEXT NOT NULL,  -- JSON {path: sha256} at import time
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
     last_activity_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-    expires_at TEXT,                          -- NULL when TTL disabled (local mode)
+    expires_at TEXT,                          -- informational only; expiry uses last_activity_at + TTL. NULL when TTL disabled
     bytes_used INTEGER NOT NULL DEFAULT 0,
     file_count INTEGER NOT NULL DEFAULT 0,
     reserved_bytes INTEGER NOT NULL DEFAULT 0,   -- backups + journal + growth reservations (Req 2.33)
@@ -442,6 +442,8 @@ All new endpoints are mounted under `/api` via `routers/workshop.py`, included i
 | `GET /api/session` | none (creates or returns session; safe method, no CSRF token needed) | — | 200 `{csrf_token, isolation_healthy, deployment_mode}`, sets cookie if new | — |
 | `GET /api/workshop/projects/{project_id}` | owned | — | 200 `{status: "ready"}` or | 409 `reimport_required` |
 | `POST /api/workshop/projects/{project_id}/workspace` | owned | multipart/ZIP (reuses `read_repository_upload`) | 201 Workspace | 413 `archive_too_large`/`global_storage_exceeded`, 503 `workspace_capacity_reached` |
+| `POST /api/workshop/workspace?name=` (approved M2 decision) | session | multipart/ZIP (reuses `read_repository_upload`); creates a new Project and Workspace | 201 Workspace | 413 `archive_too_many_files`/`archive_uncompressed_too_large`/`archive_too_large`/`global_storage_exceeded`/`request_too_large`, 429 `session_quota_exceeded`, 503 `workspace_capacity_reached`/`isolation_unavailable` |
+| `POST /api/workshop/projects/{project_id}/workspace` (existing Project) | owned | any | — | 409 `source_immutable` (approved M2 decision: new uploads use `POST /api/workshop/workspace?name=`) |
 | `GET /api/workshop/projects/{project_id}/files` | owned | — | 200 file tree + hashes | 409 `reimport_required` |
 | `GET /api/workshop/projects/{project_id}/files/{path}` | owned | — | 200 file content | 404, 400 path invalid |
 | `POST /api/workshop/projects/{project_id}/repairs/generate` | owned | `{use_ai: bool}` | 201 `Repair[]` | 409 `workspace_busy` |
@@ -496,6 +498,10 @@ sequenceDiagram
 | Legacy records (no owner) | readable | 404 | 404 |
 | Demo | per-session Demo_Session_Workspace | per-session Demo_Session_Workspace | read-only static `analyze()` of the server Demo_Repo, computed in memory, no session, workspace, database row or file created |
 
+**Startup validation (fail closed, Requirement 13.26).** In public mode the lifespan startup check refuses to start, with a clear message that never includes a secret value, when `NECROMANCER_SESSION_SECRET` is missing or under 32 bytes, the CORS origin list is empty or contains `*`, the database cannot be opened, or more than one worker is configured. In local mode each condition logs a warning only. Tests cover each condition in both modes (Requirement 10.23).
+
+**Approved decisions after Milestone 2.** New repository uploads use `POST /api/workshop/workspace?name=`. `POST /api/workshop/projects/{id}/workspace` on an existing project returns 409 `source_immutable`. A reimport always creates a new project. Workspace expiry is judged from `last_activity_at` plus the TTL, not from the stored `expires_at` value.
+
 **Single worker.** At startup `main.py` reads `WEB_CONCURRENCY` and `NECROMANCER_WORKERS`. A value above 1 stops startup in public mode and logs a warning in local mode. The README documents `uvicorn app.main:app --workers 1`. The in-memory rate limiter (10 uploads, 20 AI calls, 10 exports per session per hour, configurable) and the in-process lock layer are correct only for one worker. The DB lease still protects file state, but shared rate limits for several workers are out of scope for Phase 4A.
 
 ### Atomic quotas (Requirement 2.32, 2.33, 13.25)
@@ -535,7 +541,11 @@ def reserve(session_id, workspace_id, nbytes, nfiles) -> str:
 | Colon anywhere (drive letter, alternate data stream) | `a.py:hidden`, `C:x` | `invalid_name` |
 | 8.3 short-name form (`~` followed by digits) | `PROGRA~1` | `invalid_name` |
 | `\\?\` prefix, backslash, absolute path, `..` segment | `\\?\C:\x` | `invalid_name` |
-| Path longer than `NECROMANCER_MAX_PATH_LENGTH` (default 240) | | `path_too_long` |
+| Path longer than `NECROMANCER_MAX_PATH_LENGTH` (default 240, including the Workspace prefix) | | `path_too_long` |
+| More entries than the file limit | | `archive_too_many_files` (413) |
+| Total uncompressed size above the limit | | `archive_uncompressed_too_large` (413) |
+
+The 8.3 rule matches segments like `^[^~]{1,6}~\d+(\.[^.]{0,3})?$`. `UnsafeArchive.code` carries these values, and `routers/projects.py` maps the two limit codes to 413.
 
 Confinement compares `os.path.normcase`d, resolved paths on Windows and strips or rejects the long-path prefix explicitly before comparing.
 
@@ -685,6 +695,10 @@ def reconcile_workspace(workspace_id: str) -> None:           # called at startu
 
 **Fencing.** `acquire_lease` runs inside `BEGIN IMMEDIATE`: it increments `workspaces.lease_epoch`, writes the lock row with that epoch, and returns a handle carrying it. The holder re-checks `handle.epoch == workspaces.lease_epoch` before each `os.replace` and inside the DB transaction that commits the Repair, and aborts with 409 `lease_lost` otherwise. A heartbeat thread extends `expires_at` every 15 s while the operation runs. A new caller may take over an expired lease only after running `reconcile_workspace` for the previous holder's non-terminal journal rows; takeover increments the epoch, which invalidates the old holder's later writes.
 
+**Takeover state.** The `workspace_locks` row has no `state` column. In `_try_acquire`, the takeover transaction writes the new holder, the new epoch and a fresh `expires_at` in one `BEGIN IMMEDIATE`, so the row is held by the new holder while `reconcile_hook(workspace_id)` runs. No other request can acquire the lease in that window and every competing caller gets 409 `workspace_busy`. If the hook raises, the new lease is released and the error propagates. `reconcile_hook` is a no-op until task 4.1 replaces it with journal-aware `reconcile_workspace`; task 4.1 also adds the heartbeat thread that renews `expires_at` every one third of the lease timeout (the 15 s above is the default for a 60 s lease) and sets a `lost` flag when the stored epoch no longer equals the holder's epoch.
+
+**Residual risk.** The filesystem cannot make `os.replace` conditional on the epoch. A stale holder that passes the epoch check immediately before `os.replace` and then stalls for longer than the lease could still replace a file after takeover. Mitigations: single-worker deployment (Requirement 13.23), heartbeats, and the final epoch check inside the commit transaction. If that final check fails, the journal entry stays `file_replaced` and the new holder's reconciliation rolls it forward or quarantines it by the decision table above. The remaining window is documented in `security.md`.
+
 This reconciliation runs once at FastAPI startup (lifespan handler in `main.py`) and again on every lock acquisition.
 
 ### Deterministic repair safety (`repairs/deterministic.py`)
@@ -717,7 +731,7 @@ def _rmtree_windows_safe(path: Path) -> None:
     shutil.rmtree(path, onerror=onerror)
 ```
 
-No symlinks/junctions are ever followed during delete: `workspace.py` walks with `os.scandir(follow_symlinks=False)` and raises if any entry's `stat(follow_symlinks=False).st_mode` indicates a link/reparse point, rather than calling `shutil.rmtree` blindly on an unverified tree.
+No symlinks/junctions are ever followed during delete: `workspace.py` walks with `os.scandir(follow_symlinks=False)` and raises if any entry's `stat(follow_symlinks=False).st_mode` indicates a link/reparse point, rather than calling `shutil.rmtree` blindly on an unverified tree. Cleanup never descends into or deletes through a link; it removes a link entry itself only when the entry lies inside the Workspace directory, and otherwise marks the Workspace `pending_deletion`.
 
 ## Validation Levels
 
@@ -786,7 +800,7 @@ USER: Finding: {rule_id, line, explanation} <<<SOURCE>>> {redacted source} <<<EN
 - **Request body size limit**: a `BaseHTTPMiddleware` added in `main.py` before routing, reading `Content-Length` when present and rejecting early with 413 if it exceeds `NECROMANCER_MAX_REQUEST_BYTES` (default 50 MiB); for chunked/streamed bodies without `Content-Length`, the existing streaming-read-with-running-total pattern already used in `read_repository_upload` is reused inside the Workshop's own upload path (Requirement 2.19/2.20) — this augments, not replaces, `max_compressed_bytes`.
 - **Rate limiting**: in-memory, per-process, token-bucket keyed by `session_id` (a `dict[str, deque[float]]` of timestamps per bucket, pruned on access). Justification for in-memory over SQLite: rate limits are advisory/DoS-mitigation, not correctness-critical; a brief reset on process restart is acceptable, and SQLite writes-per-request would add latency to every upload/AI/export call. Documented as a known limitation under multi-worker uvicorn (each worker has its own buckets) — acceptable for a hackathon-scale deployment and noted as an open question below.
 - **Quotas**: per-session project/workspace/byte counts computed from `ownership`/`workspaces` tables at request time (Requirement 13.14/13.15).
-- **TTL + cleanup**: `workspaces.expires_at` set at creation (`last_activity_at + TTL`) when `deployment_mode == "public"` (default 24h), `NULL` in local mode. A periodic cleanup pass (`run_cleanup_pass`) runs via an `asyncio` background task started in the FastAPI lifespan handler, looping every 15 minutes, plus once at startup; it also runs lazily inside any Workshop request that finds its target workspace's `expires_at` in the past, returning 404 after cleanup completes (Requirement 2.21–2.23).
+- **TTL + cleanup**: a workspace expires when `last_activity_at` plus the configured TTL (`settings.effective_workspace_ttl_seconds`, default 24h in public mode, disabled in local mode) is in the past. `workspaces.expires_at` is written at creation and refreshed on activity for information only (`NULL` when the TTL is disabled); cleanup never reads it. A periodic cleanup pass (`run_cleanup_pass`) runs via an `asyncio` background task started in the FastAPI lifespan handler, looping every 15 minutes, plus once at startup; it also runs lazily inside any Workshop request that finds its target workspace expired by that rule, returning 404 after cleanup completes (Requirement 2.21–2.23).
 - **Cleanup deletion safety**: confined to `Workspace_Root / <uuid>`, never follows symlinks (see `_rmtree_windows_safe` + `os.scandir(follow_symlinks=False)` guard above), removes DB rows (`workspaces`, `repairs`, `operation_journal`, `ai_validation_failures`, `ownership` for that workspace) in the same transaction as the final FS removal confirmation. On `PermissionError` after 3 retries, the workspace is left `status='pending_deletion'` for retry at the next cleanup pass (Requirement 2.24/2.25).
 - **Cleanup logging**: logs `{workspace_id, outcome, bytes_reclaimed}` only — never a file path or file name (Requirement 2.26).
 - **Project delete cascade**: `routers/projects.py`'s existing `DELETE /api/projects/{id}` calls `workspace.delete_workspace(project_id)` (no-op if none exists) before/after `storage.delete_project` (Requirement 2.8); `ON DELETE CASCADE` on `workspaces.project_id` handles the DB side automatically once the project row is deleted, but the **filesystem** side needs the explicit call since SQLite cannot delete files.
@@ -1073,6 +1087,8 @@ def test_whitespace_repair_preserves_ast_and_strings(lines, newline, bom): ...
 |---|---|---|---|
 | No stored Original_Copy for Project | 409 | `reimport_required` | Requirement 2.9 |
 | Archive/Workspace exceeds per-workspace limit | 413 | `archive_too_large` | Requirement 2.7 |
+| Archive over file-count limit of `read_archive` | 413 | `archive_too_many_files` | Requirement 11.21 |
+| Archive over uncompressed-size limit of `read_archive` | 413 | `archive_uncompressed_too_large` | Requirement 11.21. `archive_too_large` stays the per-Workspace quota code, so the archive read limit uses a distinct name. The Frontend shows a specific message for each code |
 | Global storage limit exceeded | 413 | `global_storage_exceeded` | Requirement 2.16 |
 | Max concurrent workspaces reached | 503 | `workspace_capacity_reached` | Requirement 2.18 |
 | Request body exceeds max size | 413 | `request_too_large` | Requirement 2.20 |

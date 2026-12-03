@@ -8,7 +8,7 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
 
 ## Tasks
 
-- [ ] 1. M1: Git baseline and regression verification
+- [x] 1. M1: Git baseline and regression verification
   - [x] 1.1 Inspect repository state and record the pre-change regression results
     - Run `git status`, `git status --short --untracked-files=all` and `git ls-files` before staging anything. List staged, unstaged and untracked paths.
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q`, then `npm.cmd run build` and `npm.cmd run lint` in `frontend`.
@@ -19,124 +19,130 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
     - Do not exclude `.kiro/` or any path under it.
     - Verify with `git check-ignore -v backend/data/projects.sqlite3 backend/data/workspaces/x backend/.venv`, which must print a rule for each, and `git check-ignore -v .kiro/specs/resurrection-workshop/tasks.md`, which must print nothing.
     - _Requirements: 2.13, 2.27, 14.3, 1.3_
-  - [-] 1.3 Create the single baseline commit
+  - [x] 1.3 Create the single baseline commit
     - Run `git ls-files` and confirm no environment file other than `.env.example`, no database file, no virtual environment and no `node_modules` content is tracked. If one is tracked, stop and ask the user. Do not untrack or delete anything without approval.
     - Stage named paths only (no `git add -A`). Do not stage `_secA.md` or `_secB.md`.
     - Create exactly one commit with `git commit -m "chore: Phase 4A baseline"`. Never run `git reset`, `git commit --amend` or `git push --force`.
     - _Requirements: 14.1, 14.4, 14.5, 14.6, 14.7, 1.3_
-  - [ ] 1.4 Checkpoint - M1 verification
+  - [x] 1.4 Checkpoint - M1 verification
     - Run `git status` (expect a clean tree apart from the stray files named in Notes), `git log --oneline -n 3` (expect exactly one new baseline commit), `git ls-files .kiro` (expect spec and steering files listed) and `git ls-files | Select-String -Pattern "\.sqlite|\.venv|node_modules|\.env$"` (expect no output).
     - Re-run backend tests, `npm.cmd run build` and `npm.cmd run lint`, and confirm results match `baseline-results.md`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 14.7, 12.1_
 
-- [ ] 2. M2: Session isolation and secure workspace management (depends on M1)
-  - [ ] 2.1 Add configuration and environment variables
+- [x] 2. M2: Session isolation and secure workspace management (depends on M1)
+  - [x] 2.1 Add configuration and environment variables
     - Edit `backend/app/config.py` and `backend/.env.example`. Add `deployment_mode` (`local` default, `public`; any other value stops startup), `session_secret`, `workspace_dir` (default `backend/data/workspaces`), per-workspace max bytes (50 MiB) and files (2000), global storage limit (1 GiB), max workspaces (100), max request bytes (50 MiB), workspace TTL (24 h public, disabled local), lease timeout (60 s), max path length (240), per-session quotas (5 projects, 3 workspaces, 100 MiB), rate limits (10 uploads, 20 AI, 10 exports per hour), allowed origins.
     - Document every variable with an inline comment in `.env.example`.
     - _Requirements: 2.6, 2.11, 2.12, 2.15, 2.17, 2.19, 2.21, 4.16, 13.12, 13.14, 13.16_
-  - [ ] 2.2 Add additive Workshop and session tables
+  - [x] 2.2 Add additive Workshop and session tables
     - Edit `backend/app/storage.py` `_connect()` to add `CREATE TABLE IF NOT EXISTS` for `sessions`, `ownership`, `workspaces`, `reservations`, `workspace_locks`, `repairs`, `operation_journal` and `ai_validation_failures` exactly as in the design. Alter no existing table.
     - Add storage helpers for ownership get/set and for filtering lists by owner.
     - _Requirements: 2.10, 12.2, 13.3, 13.4_
-  - [ ] 2.3 Implement `backend/app/sessions.py`
+  - [x] 2.3 Implement `backend/app/sessions.py`
     - `bootstrap_session`, `require_session`, `derive_csrf_token` (HMAC-SHA256 of the session token hash under `NECROMANCER_SESSION_SECRET`), `verify_csrf` (X-Requested-With, X-CSRF-Token constant-time compare, Origin allow-list), `isolation_healthy`, in-memory `enforce_rate_limit` per session with `Retry-After`.
     - Session token from `secrets.token_urlsafe(32)`, stored only as SHA-256. Cookie is HttpOnly, SameSite=Lax, `Secure` over HTTPS.
     - Add `GET /api/session` returning `{csrf_token, isolation_healthy, deployment_mode}`.
     - _Requirements: 13.1, 13.2, 13.3, 13.10, 13.11, 13.16, 13.17, 13.18, 13.19, 13.21_
-  - [ ] 2.4 Wire middleware and startup checks in `backend/app/main.py`
+  - [x] 2.4 Wire middleware and startup checks in `backend/app/main.py`
     - Set `CORSMiddleware(allow_credentials=True)` with the explicit origin list. Add a request body size middleware (413 before reading the rest). Apply CSRF verification to POST, PUT, PATCH and DELETE. Keep the existing CSP and security headers.
     - Refuse to start when `WEB_CONCURRENCY` or `NECROMANCER_WORKERS` is above 1 in public mode, and log a warning in local mode.
     - Correction: the single-worker startup check is mandatory in public mode. Detect more than one worker from `WEB_CONCURRENCY`, `NECROMANCER_WORKERS` and a `--workers` value in the process arguments, and refuse to start unless shared locking and shared rate limiting are implemented (they are not in Phase 4A, so refusal is unconditional). Add a startup test for each detection source.
     - _Requirements: 2.19, 2.20, 11.9, 13.10, 13.11, 13.23, 13.24_
-  - [ ] 2.5 Implement `backend/app/ownership.py` and apply it to every existing and new endpoint
+  - [x] 2.5 Implement `backend/app/ownership.py` and apply it to every existing and new endpoint
     - `require_owned_project`, `owned_project_ids`, owner lookup helpers. In public mode legacy records (no owner) return 404. In local mode they are allowed.
     - Replace `require_project` with the ownership dependency in `routers/projects.py`, `routers/recovery.py` and `routers/resurrection.py` (project list, get, analysis, architecture, delete, versions, comparisons, comparison reports, recovery plans and progress, AI availability where it depends on a record). Filter every list response by owner. Record the owner on project, version, recovery plan and comparison creation.
     - Cross-session and non-existent records return the same 404 body. Success responses stay unchanged.
     - _Requirements: 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 12.3_
-  - [ ] 2.6 Extend archive name validation in `backend/app/archive.py`
+  - [x] 2.6 Extend archive name validation in `backend/app/archive.py`
     - Reject with 400 (`invalid_name`, `name_collision`, `path_too_long`): case-folded duplicates, segments ending in dot or space, reserved device names with or without extension, any colon, 8.3 `~digits` forms, `\\?\` prefix, backslash, absolute paths and `..`. Keep the existing symlink, device and size checks.
     - _Requirements: 11.2, 11.3, 11.18, 11.19, 11.20_
-  - [ ] 2.7 Implement `backend/app/workspace.py` storage, confinement and cleanup
+  - [x] 2.7 Implement `backend/app/workspace.py` storage, confinement and cleanup
     - `create_workspace` stores the validated files under `original/` and copies to `working/`. It verifies the stored paths and SHA-256 values equal the project's `snapshot.file_hashes` before creating the working copy (409 `source_integrity_error`), and records `source_manifest_sha256`.
     - `resolve_path` validates UUIDs, joins under `working/`, rejects escapes using normcase-resolved comparison, and rejects reparse points (`FILE_ATTRIBUTE_REPARSE_POINT`) and symlinks on every component. Add `read_working_file`, `atomic_write` (temp file, `fsync`, `os.replace` with retry), `delete_workspace` (no link following, `PermissionError` retry, `pending_deletion` on persistent failure) and `run_cleanup_pass` (logs id, outcome and bytes only).
     - Wire a lifespan task in `main.py` that runs cleanup at startup and every 15 minutes, and lazily on access to an expired workspace (404).
     - Correction: cleanup and expiry deletion must run while holding the workspace lock from 2.14 for the whole deletion, so a cleanup pass cannot race an in-flight mutation. A workspace whose lock is busy is skipped and retried on the next pass.
     - _Requirements: 2.1, 2.2, 2.4, 2.5, 2.21, 2.22, 2.23, 2.24, 2.25, 2.26, 2.28, 2.31, 11.1, 11.17_
-  - [ ] 2.8 Implement atomic quotas in `backend/app/sessions.py`
+  - [x] 2.8 Implement atomic quotas in `backend/app/sessions.py`
     - `reserve` (single `BEGIN IMMEDIATE` transaction covering per-workspace, global, workspace-count and per-session limits) and `release(reservation_id, committed)` in a `finally`. Remove stale reservation rows at startup.
     - Error codes: 413 `archive_too_large`, 413 `global_storage_exceeded`, 503 `workspace_capacity_reached`, 429 `session_quota_exceeded`.
     - _Requirements: 2.6, 2.7, 2.15, 2.16, 2.17, 2.18, 2.32, 2.33, 13.14, 13.15, 13.25_
-  - [ ] 2.9 Add the Workshop router skeleton in `backend/app/routers/workshop.py`
+  - [x] 2.9 Add the Workshop router skeleton in `backend/app/routers/workshop.py`
     - Endpoints: `GET /api/workshop/projects/{id}` (state or 409 `reimport_required`), `POST .../workspace` (upload, reuses `read_repository_upload`, creates a new project and workspace, 409 `source_immutable` for an existing project id), `GET .../files`, `GET .../files/{path}`. Register the router in `main.py`.
     - In public mode with `isolation_healthy` false return 503 `isolation_unavailable` for upload, workspace and AI endpoints. Call `workspace.delete_workspace` from the existing project delete route.
     - Do not attach source to pre-Phase 4A projects. A reimport always creates a new project.
     - _Requirements: 2.8, 2.9, 2.14, 2.29, 2.30, 13.13, 13.22, 12.3_
-  - [ ] 2.10 Write Property 2 test: path confinement
+  - [x] 2.10 Write Property 2 test: path confinement
     - File `backend/tests/test_workshop_paths.py`. Hypothesis (at least 100 examples) over hostile paths: `..`, absolute, drive letters, backslashes, NUL, UNC, `\\?\`, junction and symlink components. `resolve_path` returns a path inside `working/` or raises.
     - **Property 2: Path confinement**
     - **Validates: Requirements 2.4, 11.1, 11.3**
-  - [ ] 2.11 Write session isolation and CSRF tests
+  - [x] 2.11 Write session isolation and CSRF tests
     - File `backend/tests/test_workshop_sessions.py`. **Property 9: Session isolation** over every existing and Workshop endpoint (parametrised): session B gets 404 with a body identical to a non-existent record, and lists never contain A's records. Legacy records are 404 in public mode and visible in local mode.
     - Cookie attributes (HttpOnly, SameSite=Lax, Secure over HTTPS). CSRF: `GET /api/session` creates a session, a reload returns the same token, another session's token yields 403 `csrf_failed`, safe methods need no token. Public mode with unhealthy isolation returns 503 on upload, workspace and AI endpoints and serves only the in-memory demo analysis. Worker count above 1 stops public-mode startup.
     - **Property 9: Session isolation**
     - **Validates: Requirements 13.5, 13.6, 13.8, 13.10, 13.11, 13.18, 13.19, 13.22, 13.23, 10.9, 10.18**
-  - [ ] 2.12 Write quota, lifecycle, source and Windows tests
+  - [x] 2.12 Write quota, lifecycle, source and Windows tests
     - File `backend/tests/test_workshop_workspace.py`. Cover: global storage limit, max workspaces, request body limit, TTL expiry and cleanup (including lazy cleanup and `pending_deletion` retry), concurrent upload and reserve threads where committed plus reserved bytes never exceed any limit and failed requests release reservations, `source_immutable`, `source_integrity_error`, legacy project returns `reimport_required`, reimport creates a new project.
     - Windows cases: junctions via `mklink /J` (skip only if creation is unavailable), reparse points, case-insensitive collisions, trailing dots and spaces, reserved device names, alternate data streams, 8.3 names, `\\?\` prefix, archives over `read_archive` limits.
     - _Requirements: 10.4, 10.10, 10.19, 10.20, 10.22, 2.7, 2.16, 2.18, 2.20, 2.23, 2.25, 2.29, 2.31_
-  - [ ] 2.13 Checkpoint - M2 verification
+  - [x] 2.13 Checkpoint - M2 verification
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q`. Expect exit 0 with all pre-existing tests plus `test_workshop_paths.py`, `test_workshop_sessions.py` and `test_workshop_workspace.py` passing. Record the actual counts.
     - Run `git check-ignore -v backend/data/workspaces` (expect a rule) and `git ls-files backend/data` (expect no output).
     - Start the app with `backend\.venv\Scripts\python.exe -c "import app.main"` from `backend` and expect no error. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 12.1, 10.5_
-  - [ ] 2.14 Minimal workspace lock and lease infrastructure
+  - [x] 2.14 Minimal workspace lock and lease infrastructure
     - Added after approval so that no mutating endpoint exists before locking does. Implement in `backend/app/workspace.py`: in-process per-workspace lock, DB lease row in `workspace_locks` with `lease_epoch` fencing, `acquire_lease` (5 s wait then 409 `workspace_busy`), `release_lease` on every exit path including exceptions, and an epoch re-check helper (409 `lease_lost`). Provide a single context manager that wraps an entire mutation.
     - The lock must be held for the whole mutation: reconciliation, cleanup, backup, journal, file replacement and the DB commit. Releasing it after only the file write is a defect.
     - Task 4.1 extends this with heartbeat, lease takeover and the journal-aware reconciliation hook. Task 2.14 must be complete before any endpoint that mutates workspace state is exposed (3.7 generate and regenerate-stale, and all of M4).
     - Add tests in `backend/tests/test_workshop_workspace.py`: lock released after an exception, second acquirer gets `workspace_busy`, stale epoch gets `lease_lost`.
     - Scheduling note: 2.14 edits `workspace.py` only and runs in wave 9 next to 2.9, so it finishes before the 2.13 checkpoint (wave 11) and before M3.
     - _Requirements: 4.14, 4.15, 4.16, 4.36, 4.37_
+  - [x] 2.15 Pre-M3 corrections (public-mode startup validation and archive limit codes)
+    - Startup validation: in the `main.py` lifespan (reading `config.py`), in public mode refuse to start with a clear, secret-free message when `NECROMANCER_SESSION_SECRET` is missing or under 32 bytes, CORS origins are empty or contain `*`, the database is unreachable, or more than one worker is configured (keep the existing worker check). In local mode log a warning for each. Add tests for every condition in both modes, including that the message contains no secret value.
+    - Archive limit codes: in `archive.py`, `read_archive` file-count and uncompressed-size violations raise errors that map to HTTP 413 with `archive_too_many_files` and `archive_uncompressed_too_large` (not `archive_too_large`, which stays the per-workspace quota code). Map them wherever `UnsafeArchive` is handled: `routers/projects.py`, `routers/workshop.py`, `routers/resurrection.py`. Other archive errors keep HTTP 400. Add tests per route.
+    - Frontend: in `frontend/src/api/client.ts` and the upload call sites, show specific user-readable messages for `archive_too_many_files`, `archive_uncompressed_too_large`, `archive_too_large`, `isolation_unavailable`, `csrf_failed`, `session_quota_exceeded`, `global_storage_exceeded`, `workspace_capacity_reached` and `request_too_large`. Run `npm.cmd run build` and `npm.cmd run lint`.
+    - Re-run the full M2 regression and the 2.13 checkpoint criteria (`pytest backend/tests -q`, `git check-ignore -v backend/data/workspaces`, `git ls-files backend/data`, `import app.main`) and record actual counts.
+    - _Requirements: 13.26, 11.21, 10.23, 10.24, 13.23, 13.12_
 
-- [ ] 3. M3: Deterministic repair generation and validation (depends on M2)
-  - [ ] 3.1 Add granular rule ids, ruleset version and new rules to `backend/app/analysis.py`
+- [x] 3. M3: Deterministic repair generation and validation (depends on M2)
+  - [x] 3.1 Add granular rule ids, ruleset version and new rules to `backend/app/analysis.py`
     - Set `rule_id` to the granular id table in the design while keeping `category`, `WEIGHTS`, score components and `score.formula` unchanged. Add `RULESET_VERSION = 2`, `RULE_ALIASES` and `NEW_IN_V2`, and record `snapshot.ruleset_version`.
     - Add rules `docstring.missing_module`, `import.unused`, `format.trailing_whitespace` and `format.missing_final_newline`. They add to `findings` only and must not touch any score counter.
     - _Requirements: 3.23, 3.24, 3.25, 3.26, 3.28, 3.29, 3.35, 3.37_
-  - [ ] 3.2 Add the alias layer and Resurrection Progress to `backend/app/comparison.py`
+  - [x] 3.2 Add the alias layer and Resurrection Progress to `backend/app/comparison.py`
     - When snapshot `ruleset_version` values differ, match on `(file, RULE_ALIASES.get(rule_id, rule_id), symbol_id)`, remove `NEW_IN_V2` findings from both sides and list them in `findings.non_comparable_rules`. Same-version comparisons stay unchanged.
     - Add `resurrection_progress(findings)` per the design formula (`not_applicable` when resolved plus persistent is 0). Expose it only as a separate top-level key when requested. Never alter `score`.
     - _Requirements: 3.27, 3.36, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15, 12.8_
-  - [ ] 3.3 Create `backend/app/repairs/models.py` and repair persistence helpers
+  - [x] 3.3 Create `backend/app/repairs/models.py` and repair persistence helpers
     - Pydantic models `Repair`, `RepairStatus`, `BehaviourImpact`, with the fields in the design (including `base_sha256`, `post_sha256`, `apply_seq`, `documentation_stub`, `ai_generated`, `runtime_verification='not_verified'`). Add repair row helpers in `storage.py` or `repairs/`.
     - _Requirements: 3.2, 3.16, 3.17, 3.18, 3.39, 4.3_
-  - [ ] 3.4 Implement docstring, final newline and unused import generators in `backend/app/repairs/deterministic.py`
+  - [x] 3.4 Implement docstring, final newline and unused import generators in `backend/app/repairs/deterministic.py`
     - `find_candidates(path, source, findings)` offers a repair only for a genuine finding. Decode with `tokenize.detect_encoding`, require a byte-exact re-encode round trip, skip files with undecodable bytes or a lone `\r`.
     - Docstring stubs `"""TODO: document <name>(<params>)."""` built from the signature only, `documentation_stub=1`. No repair if the body starts on the header line. Final newline uses the file's own terminator. Unused-import removal is `potentially_changing` with risk of at least `medium`.
     - Output is deterministic and ordered.
     - _Requirements: 3.3, 3.12, 3.13, 3.30, 3.38, 3.39, 3.44, 3.45, 3.46_
-  - [ ] 3.5 Implement token-aware trailing whitespace in `backend/app/repairs/deterministic.py`
+  - [x] 3.5 Implement token-aware trailing whitespace in `backend/app/repairs/deterministic.py`
     - Use `tokenize.generate_tokens` to find lines whose terminator lies inside a `STRING` token or an `FSTRING_START` to `FSTRING_END` span (Python 3.12+). Strip only outside those lines, strip comments, leave backslash-continuation lines unchanged. A tokenize error yields no repair. Preserve BOM, encoding and per-line terminators.
     - _Requirements: 3.42, 3.44, 3.45_
-  - [ ] 3.6 Implement `backend/app/repairs/validator.py`
+  - [x] 3.6 Implement `backend/app/repairs/validator.py`
     - `validate_syntax` (`ast.parse`), `validate_structural` by repair kind: docstring-only (AST equal after stripping docstrings), unused import (original tree minus exactly the declared import), whitespace and newline (`ast.dump` equality including string values). Reject added top-level side effects and undeclared name or import removal. Handle `import a, b, c` removing a single name.
     - _Requirements: 3.7, 3.21, 3.22, 3.43, 3.15_
-  - [ ] 3.7 Implement `backend/app/repairs/engine.py` generation and stale regeneration, plus endpoints
+  - [x] 3.7 Implement `backend/app/repairs/engine.py` generation and stale regeneration, plus endpoints
     - `generate_repairs(workspace_id, use_ai=False)` analyses the working copy and stores only validated candidates. `regenerate_stale` creates new rows against the current base hash and leaves superseded rows `stale`. Add `POST .../repairs/generate`, `GET .../repairs` and `POST .../repairs/regenerate-stale` to `routers/workshop.py` with ownership and the lock-busy error path.
     - Set risk `high` for control-flow or signature changes. Bulk-accept helpers must exclude `potentially_changing` and `high` risk repairs.
     - Correction: generate and regenerate-stale mutate workspace state, so each must run inside the 2.14 lock context manager for the whole operation. Do not expose these endpoints until 2.14 is complete. Add a test that a concurrent second call gets 409 `workspace_busy` and that the lock is released after a failure.
     - _Requirements: 3.1, 3.2, 3.4, 3.9, 3.10, 3.14, 4.22, 4.23, 4.24_
-  - [ ] 3.8 Write whitespace repair tests including Property 14
+  - [x] 3.8 Write whitespace repair tests including Property 14
     - File `backend/tests/test_repairs_whitespace.py`. Hypothesis (at least 100 examples) over lines mixing string tokens, triple-quoted strings, f-strings, comments, backslash continuations, LF, CRLF and mixed endings, BOM and encodings: the repair is discarded or its `ast.dump` equals the original, string interiors are unchanged and encoding and terminators are preserved.
     - Example tests: PEP 263 cookies, undecodable files, lone `\r`, header-line bodies.
     - **Property 14: Whitespace repair preserves the AST and string literals**
     - **Validates: Requirements 3.42, 3.43, 3.44, 3.45, 3.46, 10.17**
-  - [ ] 3.9 Write rule, alias and progress tests
+  - [x] 3.9 Write rule, alias and progress tests
     - File `backend/tests/test_rules_and_progress.py`. Assert new rules do not change `score.value` for repositories lacking the condition, a snapshot with ruleset 1 compared with a ruleset 2 snapshot of the same files gives the same resolved, persistent and new sets as a same-version comparison, new-only rules appear in `non_comparable_rules`, `score.available` stays true, and Resurrection Progress for zero original findings, all resolved, none resolved, new findings, file removal and unverifiable findings.
     - _Requirements: 3.27, 3.29, 3.36, 3.37, 6.11, 6.12, 10.14, 10.21_
-  - [ ] 3.10 Write repair engine tests
+  - [x] 3.10 Write repair engine tests
     - File `backend/tests/test_repairs_engine.py`. Cover deterministic ordering on repeated runs, no repair without a finding, `behaviour_impact` and risk assignment, bulk exclusion, validator pass and fail cases per repair kind, unused-import edge cases, stale regeneration (new ids, superseded rows stay `stale`), and API tests for generate, list and regenerate (success, `reimport_required`, ownership 404).
     - _Requirements: 3.12, 3.13, 3.14, 3.30, 4.22, 4.23, 4.24, 10.3, 10.10_
-  - [ ] 3.11 Checkpoint - M3 verification
+  - [x] 3.11 Checkpoint - M3 verification
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q`. Expect exit 0, including the original tests and the new M3 tests. Record actual counts.
     - Run `backend\.venv\Scripts\python.exe -c "from app.analysis import analyze, RULESET_VERSION; print(RULESET_VERSION)"` from `backend` and expect `2`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 10.5, 3.37_
@@ -325,6 +331,14 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
 - Stray files `.kiro/specs/resurrection-workshop/_secA.md` and `_secB.md` are leftovers. Remove them only with explicit user approval, and do not stage them in the baseline commit.
 - Stop after Phase 4A. Do not start a later phase.
 
+### Approved decisions after Milestone 2
+
+- New repository uploads use `POST /api/workshop/workspace?name=`.
+- `POST /api/workshop/projects/{id}/workspace` for an existing project returns 409 `source_immutable`.
+- A reimport always creates a new project.
+- Workspace expiration is based on `last_activity_at` (plus TTL), not on the stored `expires_at`.
+- Archive read-limit errors use `archive_too_many_files` and `archive_uncompressed_too_large`, because `archive_too_large` is the per-workspace quota code. Task 2.15 implements these and the public-mode startup validation.
+
 ### Implementation corrections recorded after approval
 
 - The workspace lock covers the entire mutation (reconciliation, cleanup, backup, journal, file replacement, DB commit), and public mode refuses to start with more than one worker. Touched: 2.4, 2.7, 2.14, 4.1, 4.3.
@@ -350,43 +364,44 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
     { "id": 9, "tasks": ["2.9", "2.14"] },
     { "id": 10, "tasks": ["2.10", "2.11", "2.12"] },
     { "id": 11, "tasks": ["2.13"] },
-    { "id": 12, "tasks": ["3.1"] },
-    { "id": 13, "tasks": ["3.2", "3.3"] },
-    { "id": 14, "tasks": ["3.4", "3.6"] },
-    { "id": 15, "tasks": ["3.5"] },
-    { "id": 16, "tasks": ["3.7"] },
-    { "id": 17, "tasks": ["3.8", "3.9", "3.10"] },
-    { "id": 18, "tasks": ["3.11"] },
-    { "id": 19, "tasks": ["4.1"] },
-    { "id": 20, "tasks": ["4.2"] },
-    { "id": 21, "tasks": ["4.3"] },
-    { "id": 22, "tasks": ["4.4"] },
-    { "id": 23, "tasks": ["4.5"] },
-    { "id": 24, "tasks": ["4.6", "4.7", "4.8", "4.9", "4.10", "4.11"] },
-    { "id": 25, "tasks": ["4.12"] },
-    { "id": 26, "tasks": ["5.1", "5.2"] },
-    { "id": 27, "tasks": ["5.3", "5.4"] },
-    { "id": 28, "tasks": ["5.5"] },
-    { "id": 29, "tasks": ["5.6"] },
-    { "id": 30, "tasks": ["5.7"] },
-    { "id": 31, "tasks": ["6.1", "6.2"] },
-    { "id": 32, "tasks": ["6.3"] },
-    { "id": 33, "tasks": ["6.4", "6.5"] },
-    { "id": 34, "tasks": ["6.6"] },
-    { "id": 35, "tasks": ["7.1"] },
-    { "id": 36, "tasks": ["7.2"] },
-    { "id": 37, "tasks": ["7.3"] },
-    { "id": 38, "tasks": ["7.4"] },
-    { "id": 39, "tasks": ["7.5", "7.6", "7.7", "7.8", "7.9"] },
-    { "id": 40, "tasks": ["7.10"] },
-    { "id": 41, "tasks": ["8.1"] },
-    { "id": 42, "tasks": ["8.2"] },
-    { "id": 43, "tasks": ["8.3", "8.4"] },
-    { "id": 44, "tasks": ["8.5"] },
-    { "id": 45, "tasks": ["8.6", "8.7", "8.8"] },
-    { "id": 46, "tasks": ["8.9"] },
-    { "id": 47, "tasks": ["8.10"] },
-    { "id": 48, "tasks": ["8.11"] }
+    { "id": 12, "tasks": ["2.15"] },
+    { "id": 13, "tasks": ["3.1"] },
+    { "id": 14, "tasks": ["3.2", "3.3"] },
+    { "id": 15, "tasks": ["3.4", "3.6"] },
+    { "id": 16, "tasks": ["3.5"] },
+    { "id": 17, "tasks": ["3.7"] },
+    { "id": 18, "tasks": ["3.8", "3.9", "3.10"] },
+    { "id": 19, "tasks": ["3.11"] },
+    { "id": 20, "tasks": ["4.1"] },
+    { "id": 21, "tasks": ["4.2"] },
+    { "id": 22, "tasks": ["4.3"] },
+    { "id": 23, "tasks": ["4.4"] },
+    { "id": 24, "tasks": ["4.5"] },
+    { "id": 25, "tasks": ["4.6", "4.7", "4.8", "4.9", "4.10", "4.11"] },
+    { "id": 26, "tasks": ["4.12"] },
+    { "id": 27, "tasks": ["5.1", "5.2"] },
+    { "id": 28, "tasks": ["5.3", "5.4"] },
+    { "id": 29, "tasks": ["5.5"] },
+    { "id": 30, "tasks": ["5.6"] },
+    { "id": 31, "tasks": ["5.7"] },
+    { "id": 32, "tasks": ["6.1", "6.2"] },
+    { "id": 33, "tasks": ["6.3"] },
+    { "id": 34, "tasks": ["6.4", "6.5"] },
+    { "id": 35, "tasks": ["6.6"] },
+    { "id": 36, "tasks": ["7.1"] },
+    { "id": 37, "tasks": ["7.2"] },
+    { "id": 38, "tasks": ["7.3"] },
+    { "id": 39, "tasks": ["7.4"] },
+    { "id": 40, "tasks": ["7.5", "7.6", "7.7", "7.8", "7.9"] },
+    { "id": 41, "tasks": ["7.10"] },
+    { "id": 42, "tasks": ["8.1"] },
+    { "id": 43, "tasks": ["8.2"] },
+    { "id": 44, "tasks": ["8.3", "8.4"] },
+    { "id": 45, "tasks": ["8.5"] },
+    { "id": 46, "tasks": ["8.6", "8.7", "8.8"] },
+    { "id": 47, "tasks": ["8.9"] },
+    { "id": 48, "tasks": ["8.10"] },
+    { "id": 49, "tasks": ["8.11"] }
   ]
 }
 ```
