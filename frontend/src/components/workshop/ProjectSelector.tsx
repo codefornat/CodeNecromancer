@@ -3,13 +3,15 @@ import { createWorkspace, errorMessage } from '../../api/client'
 import type { Project, WorkshopState } from '../../api/client'
 
 interface ProjectSelectorProps {
+  /** False on public deployments: the upload form is replaced by an explanation. */
+  uploadsEnabled?: boolean
   projects: Project[]
   selectedId: string | null
   onSelect: (id: string | null) => void
   onImported: (state: WorkshopState) => void
 }
 
-export default function ProjectSelector({ projects, selectedId, onSelect, onImported }: ProjectSelectorProps) {
+export default function ProjectSelector({ uploadsEnabled = true, projects, selectedId, onSelect, onImported }: ProjectSelectorProps) {
   const [name, setName] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
@@ -51,6 +53,9 @@ export default function ProjectSelector({ projects, selectedId, onSelect, onImpo
           {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
         </select>
       </div>
+      {!uploadsEnabled ? (
+        <p className="text-sm opacity-80">Uploading repositories is disabled on this public deployment. Use the guided demo.</p>
+      ) : (
       <form onSubmit={submit} aria-label="Import a repository">
         <p className="mb-1 text-sm font-medium">Import a repository</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -84,6 +89,7 @@ export default function ProjectSelector({ projects, selectedId, onSelect, onImpo
         </div>
         {error && <p role="alert" className="mt-2 text-sm" style={{ color: 'var(--color-error)' }}>{error}</p>}
       </form>
+      )}
     </div>
   )
 }

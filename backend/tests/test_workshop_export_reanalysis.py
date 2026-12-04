@@ -81,7 +81,7 @@ def test_property_7_export_deterministic_and_accepted_only(clients):
     created = upload(a)
     pid = created["project_id"]
 
-    @hsettings(max_examples=10, deadline=None)
+    @hsettings(max_examples=100, deadline=None)
     @given(body=st.text(alphabet="abcdef xyz", min_size=1, max_size=20).map(lambda s: s.strip() or "q"))
     def check(body):
         data = f"{body.replace(' ', '_')} = 1\n".encode()
@@ -98,7 +98,7 @@ def test_property_7_export_deterministic_and_accepted_only(clients):
 
 
 # Feature: resurrection-workshop, Property 8
-@hsettings(max_examples=20, deadline=None)
+@hsettings(max_examples=100, deadline=None)
 @given(extra=st.integers(0, 3), trailing=st.booleans())
 def test_property_8_compare_snapshots_stable(extra, trailing):
     """**Validates: Requirements 6.8, 6.9**"""

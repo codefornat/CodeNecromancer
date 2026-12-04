@@ -5,7 +5,7 @@ def decide(value):
     if value > 0:
         if value > 10:
             return "large"
-        return "small"
+        return "small"   
     return "nonpositive"
 
 

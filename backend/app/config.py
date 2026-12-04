@@ -49,6 +49,15 @@ class Settings(BaseSettings):
     rate_limit_ai_per_hour: int = _env("RATE_LIMIT_AI", default=20, gt=0)
     rate_limit_exports_per_hour: int = _env("RATE_LIMIT_EXPORTS", default=10, gt=0)
     # Allowed origins for CORS and CSRF reuse the existing cors_origins setting.
+    # None = mode default (enabled in local mode, disabled in public mode). An explicit value wins.
+    public_uploads_enabled: bool | None = _env("PUBLIC_UPLOADS_ENABLED", default=None)
+
+    @property
+    def uploads_enabled(self) -> bool:
+        """Whether routes accepting user-supplied archives are enabled."""
+        if self.public_uploads_enabled is not None:
+            return self.public_uploads_enabled
+        return self.deployment_mode == "local"
 
     @property
     def effective_workspace_ttl_seconds(self) -> int | None:

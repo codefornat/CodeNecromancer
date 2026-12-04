@@ -602,6 +602,118 @@
         "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
         "timestamp": 1796386419506
       }
+    ],
+    "8.1 Extend the demo repository and add `backend/app/demo_workshop.py`": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796405978253
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406559364
+      }
+    ],
+    "8.3 Implement the guided flow UI": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796405979127
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406560266
+      }
+    ],
+    "8.8 Update README and API documentation": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796405979527
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796413326788
+      }
+    ],
+    "8.2 Add the demo endpoint and public fail-closed static demo": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406559969
+      }
+    ],
+    "8.4 Write demo verification tests": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406560477
+      }
+    ],
+    "8.6 Write remaining security and repository hygiene tests": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406560832
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796407177764
+      }
+    ],
+    "8.7 Update steering documents": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406561072
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796407177402
+      }
+    ],
+    "8.5 Create the Kiro hooks": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796406561287
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796407176785
+      }
+    ],
+    "8.9 Trigger each hook once and record the outcome": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796407177232
+      }
+    ],
+    "8.11 Checkpoint - final verification and report": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796407177996
+      }
+    ],
+    "8.10 Update `KIRO_USAGE.md`": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796407178170
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796413326972
+      }
     ]
   }
 }

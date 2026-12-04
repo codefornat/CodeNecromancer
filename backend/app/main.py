@@ -7,11 +7,12 @@ import sys
 import traceback
 from collections.abc import Mapping, Sequence
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -315,4 +316,40 @@ app.include_router(workshop.router, prefix="/api")
 from app.routers import workshop_verify  # noqa: E402
 app.include_router(workshop_verify.router, prefix="/api")
 app.include_router(workshop_diff.router, prefix="/api")
+
+
+def register_frontend(target: FastAPI, dist_dir: Path) -> None:
+    """Serve the built SPA from ``dist_dir`` on the same origin as the API.
+
+    A catch-all GET/HEAD route (registered last, so /api/*, /docs, /redoc and
+    /openapi.json keep precedence) returns real files from ``dist_dir`` and
+    falls back to ``index.html`` for client-side routes. Paths are confined to
+    ``dist_dir``; /api/* never falls back to the SPA and stays a JSON 404.
+    """
+    root = dist_dir.resolve()
+    index = root / "index.html"
+
+    @target.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    async def spa(full_path: str) -> FileResponse:
+        parts = full_path.split("/")
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        if ".." in parts or "\\" in full_path or "\x00" in full_path:
+            raise HTTPException(status_code=404, detail="Not Found")
+        if full_path:
+            candidate = (root / full_path).resolve()
+            if candidate.is_relative_to(root) and candidate.is_file():
+                headers = {}
+                if parts[0] == "assets":  # Vite fingerprints asset file names
+                    headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                return FileResponse(candidate, headers=headers)
+            if parts[0] == "assets" or "." in parts[-1]:  # missing file, not a route
+                raise HTTPException(status_code=404, detail="Not Found")
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+
+
+_frontend_dist = Path(os.environ.get("NECROMANCER_FRONTEND_DIST", "/app/frontend/dist"))
+if (_frontend_dist / "index.html").is_file():
+    register_frontend(app, _frontend_dist)
+    logger.info("Serving frontend from %s", _frontend_dist)
 

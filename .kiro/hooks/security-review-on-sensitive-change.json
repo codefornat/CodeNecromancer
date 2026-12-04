@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Security review on sensitive module change",
+      "trigger": "PostFileSave",
+      "description": "Asks the agent to review a saved security-sensitive backend module against .kiro/steering/security.md.",
+      "matcher": "backend[\\\\/]app[\\\\/](workspace|archive|ai_repairs|sessions|ownership|export)\\.py$|backend[\\\\/]app[\\\\/]repairs[\\\\/](.*[\\\\/])?[^\\\\/]+\\.py$",
+      "action": {
+        "type": "agent",
+        "prompt": "A security-sensitive backend module was saved. Review the change against .kiro/steering/security.md: path confinement through resolve_path, no exec/eval/subprocess/importlib on workspace content, no logging of source code or secrets, ownership and 404 policy, reparse points and symlinks, atomic writes under the workspace lock, and CSRF on mutating routes. List concrete findings with file and line, or state 'no issues'. Do not edit code as part of the review unless asked."
+      }
+    }
+  ]
+}

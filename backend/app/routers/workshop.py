@@ -5,10 +5,11 @@ Uploaded bytes are stored and read, never executed.
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
-from app import ownership, sessions, storage, workspace
+from app import demo_workshop, ownership, sessions, storage, workspace
 from app.analysis import analyze
 from app.repairs import engine
 from app.repairs import store as repair_store
@@ -59,7 +60,19 @@ def get_workshop_state(project: dict = Depends(ownership.require_owned_project))
     return _public(_require_workspace(project["id"]))
 
 
-@router.post("/workshop/workspace", status_code=201)
+@router.post("/demo/workshop")
+def create_demo_workshop(
+    response: Response, session_hash: str = Depends(sessions.require_session)
+) -> dict:
+    """Create (or reuse) this session's guided demo workspace. Works with uploads disabled."""
+    project_id, created = demo_workshop.ensure_demo_workspace(
+        session_hash, lambda: sessions.enforce_rate_limit(session_hash, "upload")
+    )
+    response.status_code = 201 if created else 200
+    return {"project_id": project_id, "created": created, "state": _public(_require_workspace(project_id))}
+
+
+@router.post("/workshop/workspace", status_code=201, dependencies=[Depends(sessions.require_uploads_enabled)])
 async def create_workshop_project(
     request: Request,
     name: str = Query(min_length=1, max_length=120),
@@ -80,7 +93,7 @@ async def create_workshop_project(
     return {**_public(row), "name": project["name"], "workspace_id": workspace_id}
 
 
-@router.post("/workshop/projects/{project_id}/workspace")
+@router.post("/workshop/projects/{project_id}/workspace", dependencies=[Depends(sessions.require_uploads_enabled)])
 def attach_workspace(project: dict = Depends(ownership.require_owned_project)) -> None:
     """An existing project's source is immutable; reimporting means uploading a new project."""
     raise _error(

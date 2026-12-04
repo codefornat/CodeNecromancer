@@ -12,4 +12,5 @@ def get_session(session_hash: str = Depends(sessions.require_session)) -> dict:
         "csrf_token": sessions.derive_csrf_token(session_hash),
         "isolation_healthy": sessions.isolation_healthy(),
         "deployment_mode": settings.deployment_mode,
+        "uploads_enabled": settings.uploads_enabled,
     }

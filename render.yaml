@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: code-necromancer
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NECROMANCER_DEPLOYMENT_MODE
+        value: public
+      # Generated once by Render, stored in the dashboard, never in this file.
+      - key: NECROMANCER_SESSION_SECRET
+        generateValue: true
+      # Uploads stay off until the Linux runtime, HTTPS cookie flags and symlink-escape
+      # behaviour are verified on this deployment. The guided demo works without them.
+      - key: NECROMANCER_PUBLIC_UPLOADS_ENABLED
+        value: "false"
+      # The app refuses to start in public mode with more than one worker.
+      - key: NECROMANCER_WORKERS
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # CORS_ORIGINS is intentionally not set: the SPA and API share one origin and the
+      # app adds its own origin to the CSRF allow-list. Set it only if a separate
+      # frontend origin is added later (JSON array, e.g. ["https://app.example.com"]).
+      # PORT is provided by Render.

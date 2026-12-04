@@ -156,6 +156,7 @@ const CODE_MESSAGES: Record<string, string> = {
   rollback_conflict: 'The file changed after this repair was applied, so it cannot be rolled back safely.',
   no_accepted_repairs: 'Accept at least one repair before reanalysing.',
   workspace_quota_exceeded: 'This change would exceed the workspace storage limit.',
+  uploads_disabled: 'Uploading repositories is disabled on this public deployment. Use the guided demo.',
 }
 
 /** Typed API error: HTTP status, machine-readable code (or null) and a user-readable message. */
@@ -462,6 +463,21 @@ export interface RepairDiff { repair_id: string; file: string; rows: DiffRow[]; 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 const wp = (id: string) => `/api/workshop/projects/${encodeURIComponent(id)}`
 const wr = (id: string) => `/api/workshop/repairs/${encodeURIComponent(id)}`
+
+export interface DemoWorkshopResult { project_id: string; created: boolean; state: WorkshopState }
+export const startDemoWorkspace = () => apiFetch<DemoWorkshopResult>('/api/demo/workshop', 120_000, { method: 'POST' })
+
+/** Whether repository uploads are enabled. Defaults to true when the field is absent or the request fails. */
+export async function getUploadsEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch(`${BASE}/api/session`, { credentials: 'include' })
+    if (!res.ok) return true
+    const body = await res.json() as { uploads_enabled?: unknown }
+    return body.uploads_enabled !== false
+  } catch {
+    return true
+  }
+}
 
 export const getWorkshopState = (projectId: string) => apiFetch<WorkshopState>(wp(projectId))
 export const createWorkspace = (file: File, name: string) =>

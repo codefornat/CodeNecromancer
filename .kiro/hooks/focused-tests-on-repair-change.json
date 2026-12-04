@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Focused tests on repair/workspace change",
+      "trigger": "PostFileSave",
+      "description": "Runs the fast focused backend test subset after saving workspace, export, ai_repairs, demo_workshop or any file under backend/app/repairs/ (nested included).",
+      "matcher": "backend[\\\\/]app[\\\\/](workspace|export|ai_repairs|demo_workshop)\\.py$|backend[\\\\/]app[\\\\/]repairs[\\\\/](.*[\\\\/])?[^\\\\/]+\\.py$|backend[\\\\/]tests[\\\\/]test_repairs_[^\\\\/]+\\.py$",
+      "action": {
+        "type": "agent",
+        "prompt": "A repair-engine or workspace source file was saved. Run the fast focused tests from the repo root and report pass or fail with counts: backend\\.venv\\Scripts\\python.exe -m pytest backend/tests/test_repairs_engine.py backend/tests/test_repairs_deterministic.py backend/tests/test_repairs_validator.py backend/tests/test_repairs_whitespace.py backend/tests/test_workshop_workspace.py backend/tests/test_workshop_apply_smoke.py -q . Do not include the slow Hypothesis files (test_workshop_properties_apply, _rollback, _recovery, _fencing); they exist and are run separately before a checkpoint. If a test fails, report the failing test names and do not change tests to make them pass."
+      }
+    }
+  ]
+}

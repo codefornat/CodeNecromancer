@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   acceptRepair, ApiError, downloadWorkspaceExport, downloadWorkspaceReport, errorMessage, generateRepairs,
-  getRepairDiff, getWorkshopState, listProjects, listRepairs, listWorkspaceFiles, reanalyzeWorkspace,
+  getRepairDiff, getUploadsEnabled, getWorkshopState, listProjects, listRepairs, listWorkspaceFiles, reanalyzeWorkspace,
   regenerateStaleRepairs, rejectRepair, rollbackRepair,
 } from '../api/client'
 import type { HistoryItem, Project, Repair, RepairDiff, WorkshopState, WorkspaceFile } from '../api/client'
@@ -11,6 +11,7 @@ import LoadingState from '../components/ui/LoadingState'
 import ChangeHistory from '../components/workshop/ChangeHistory'
 import ConfirmBehaviourImpactDialog from '../components/workshop/ConfirmBehaviourImpactDialog'
 import DiffViewer from '../components/workshop/DiffViewer'
+import GuidedDemoFlow from '../components/workshop/GuidedDemoFlow'
 import FileExplorer from '../components/workshop/FileExplorer'
 import ProjectSelector from '../components/workshop/ProjectSelector'
 import ReimportRequiredBanner from '../components/workshop/ReimportRequiredBanner'
@@ -67,6 +68,9 @@ export default function WorkshopPage() {
   const [reanalysing, setReanalysing] = useState(false)
   const [downloading, setDownloading] = useState<'zip' | 'report' | null>(null)
   const [verifyError, setVerifyError] = useState('')
+  const [mode, setMode] = useState<'workshop' | 'demo'>('workshop')
+  const [demoVisited, setDemoVisited] = useState(false)
+  const [uploadsEnabled, setUploadsEnabled] = useState(true)
   const loadToken = useRef(0)
   const diffToken = useRef(0)
   const mounted = useRef(true)
@@ -86,6 +90,10 @@ export default function WorkshopPage() {
     } catch (err) {
       if (mounted.current) setProjectsError(errorMessage(err))
     }
+  }, [])
+
+  useEffect(() => {
+    void getUploadsEnabled().then(enabled => { if (mounted.current) setUploadsEnabled(enabled) })
   }, [])
 
   useEffect(() => {
@@ -274,6 +282,17 @@ export default function WorkshopPage() {
     }
   }
 
+  function chooseMode(next: 'workshop' | 'demo') {
+    setMode(next)
+    if (next === 'demo') setDemoVisited(true)
+  }
+
+  function openDemoInWorkshop(projectId: string) {
+    void refreshProjects()
+    selectProject(projectId)
+    setMode('workshop')
+  }
+
   const repairCounts: Record<string, number> = {}
   for (const repair of repairs) repairCounts[repair.file] = (repairCounts[repair.file] ?? 0) + 1
   const degraded = !!state?.degraded
@@ -289,8 +308,38 @@ export default function WorkshopPage() {
         <p className="text-sm opacity-70">Review proposed repairs, accept or reject them, and roll back accepted changes.</p>
       </header>
 
+      <div role="group" aria-label="Workshop mode" className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={mode === 'workshop'}
+          onClick={() => chooseMode('workshop')}
+          className="rounded-md px-3 py-2 text-sm"
+          style={{ backgroundColor: mode === 'workshop' ? 'var(--color-accent)' : 'var(--color-surface)', border: '1px solid #2a2a3a' }}
+        >
+          Workshop
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === 'demo'}
+          onClick={() => chooseMode('demo')}
+          className={`rounded-md px-3 py-2 text-sm ${mode !== 'demo' && !selectedId ? 'font-semibold' : ''}`}
+          style={{ backgroundColor: mode === 'demo' || !selectedId ? 'var(--color-accent)' : 'var(--color-surface)', border: '1px solid var(--color-accent)' }}
+        >
+          Guided Demo
+        </button>
+        {mode !== 'demo' && !selectedId && <span className="text-sm opacity-70">New here? Try the guided demo.</span>}
+      </div>
+
+      {demoVisited && (
+        <div className={mode === 'demo' ? 'block' : 'hidden'}>
+          <GuidedDemoFlow onOpenWorkshop={openDemoInWorkshop} />
+        </div>
+      )}
+
+      <div className={mode === 'demo' ? 'hidden' : 'space-y-4'}>
+
       <div className="rounded-lg p-4" style={panelStyle}>
-        <ProjectSelector projects={projects ?? []} selectedId={selectedId} onSelect={selectProject} onImported={onImported} />
+        <ProjectSelector uploadsEnabled={uploadsEnabled} projects={projects ?? []} selectedId={selectedId} onSelect={selectProject} onImported={onImported} />
         {projectsError && <p role="alert" className="mt-2 text-sm" style={{ color: 'var(--color-error)' }}>{projectsError}</p>}
       </div>
 
@@ -442,6 +491,7 @@ export default function WorkshopPage() {
           onConfirm={() => void runAction(confirming, () => acceptRepair(confirming.id, true))}
         />
       )}
+      </div>
     </div>
   )
 }

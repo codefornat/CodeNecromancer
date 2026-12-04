@@ -184,6 +184,21 @@ def require_isolation_healthy() -> None:
         )
 
 
+def require_uploads_enabled() -> None:
+    """FastAPI dependency: 403 uploads_disabled on routes that accept user-supplied archives.
+
+    Not applied to the guided demo endpoints.
+    """
+    if not settings.uploads_enabled:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "uploads_disabled",
+                "message": "Uploading repositories is disabled on this public deployment. Use the guided demo.",
+            },
+        )
+
+
 # --- In-memory sliding-window rate limiter (single worker only) ---
 
 _clock = time.monotonic  # replaceable in tests

@@ -103,6 +103,7 @@ NO_ID_ROUTES = LIST_ROUTES + [
     ("POST", "/api/projects"),
     ("POST", "/api/demo/resurrection"),
     ("POST", "/api/workshop/workspace"),
+    ("POST", "/api/demo/workshop"),
 ]
 
 

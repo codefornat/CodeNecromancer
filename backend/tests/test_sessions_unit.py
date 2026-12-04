@@ -52,7 +52,7 @@ def test_token_entropy_hash_only_and_cookie_flags(client, db):
     assert "httponly" in set_cookie and "samesite=lax" in set_cookie and "path=/" in set_cookie
     assert "secure" not in set_cookie
     body = response.json()
-    assert set(body) == {"csrf_token", "isolation_healthy", "deployment_mode"}
+    assert set(body) == {"csrf_token", "isolation_healthy", "deployment_mode", "uploads_enabled"}
     con = sqlite3.connect(db)
     rows = [r[0] for r in con.execute("SELECT token_hash FROM sessions")]
     dump = "\n".join(con.iterdump())

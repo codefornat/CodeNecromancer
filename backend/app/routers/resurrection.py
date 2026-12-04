@@ -22,7 +22,7 @@ DEMO = Path(__file__).resolve().parents[2] / 'demo' / 'resurrection'
 
 
 @router.post('/projects/{project_id}/versions', status_code=201)
-async def upload_version(project_id: str, request: Request, name: str = Query(min_length=1, max_length=120), _isolation: None = Depends(sessions.require_isolation_healthy), original: dict = Depends(ownership.require_owned_project), session_hash: str = Depends(require_session)) -> dict:
+async def upload_version(project_id: str, request: Request, name: str = Query(min_length=1, max_length=120), _isolation: None = Depends(sessions.require_isolation_healthy), _uploads: None = Depends(sessions.require_uploads_enabled), original: dict = Depends(ownership.require_owned_project), session_hash: str = Depends(require_session)) -> dict:
     if not snapshot_ready(original['analysis']):
         raise HTTPException(409, "Original snapshot lacks comparison metadata. Reimport the original repository first.")
     files = await read_repository_upload(request)

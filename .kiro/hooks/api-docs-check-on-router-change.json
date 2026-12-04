@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "API docs check on router change",
+      "trigger": "PostFileSave",
+      "description": "Asks the agent to check whether README and deployment/design API docs need updating after a router or main.py change.",
+      "matcher": "backend[\\\\/]app[\\\\/]routers[\\\\/](.*[\\\\/])?[^\\\\/]+\\.py$|backend[\\\\/]app[\\\\/]main\\.py$",
+      "action": {
+        "type": "agent",
+        "prompt": "A router or main.py file was saved. Check whether the endpoint table in README.md and docs/DEPLOYMENT.md (and the API table in .kiro/specs/resurrection-workshop/design.md) needs updating for added or changed routes, error codes or environment variables. Update the docs if needed, or report 'no doc change needed'."
+      }
+    }
+  ]
+}

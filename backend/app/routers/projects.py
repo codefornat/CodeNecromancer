@@ -45,7 +45,7 @@ async def read_repository_upload(request: Request) -> dict[str, bytes]:
 
 
 @router.post("/projects", status_code=201)
-async def upload_project(request: Request, name: str = Query(min_length=1, max_length=120), _isolation: None = Depends(sessions.require_isolation_healthy), session_hash: str = Depends(require_session)) -> dict:
+async def upload_project(request: Request, name: str = Query(min_length=1, max_length=120), _isolation: None = Depends(sessions.require_isolation_healthy), _uploads: None = Depends(sessions.require_uploads_enabled), session_hash: str = Depends(require_session)) -> dict:
     files = await read_repository_upload(request)
     project = storage.create_project(name, analyze(files))
     ownership.record_project_owner(project["id"], session_hash)

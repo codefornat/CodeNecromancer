@@ -15,6 +15,8 @@
 - Use `logging` module (not `print`) for all application output
 - Functions under 40 lines; modules under 200 lines
 - Format and lint with Ruff (`ruff check`, `ruff format`)
+- API errors use the body shape `{"detail": "<message>", "code": "<machine_code>"}`. Raise `HTTPException(detail={"code": ..., "message": ...})`; the app handler flattens it.
+- Tests must be hermetic: clear `NECROMANCER_*` environment variables and redirect storage paths to `tmp_path` (see `testing.md`).
 
 ## React
 

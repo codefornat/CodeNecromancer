@@ -621,6 +621,7 @@ def test_original_tampered_on_disk_before_verification_is_source_integrity_error
 def test_project_delete_removes_workspace_directory_in_both_modes(api, monkeypatch, mode):
     monkeypatch.setattr(settings, "deployment_mode", mode)
     monkeypatch.setattr(settings, "session_secret", SecretStr("s" * 32))
+    monkeypatch.setattr(settings, "public_uploads_enabled", True)  # public mode disables uploads by default
     created = _upload(api)
     root = Path(settings.workspace_dir) / created["workspace_id"]
     assert root.is_dir()

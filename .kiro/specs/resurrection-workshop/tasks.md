@@ -281,40 +281,40 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
     - _Requirements: 10.5, 12.1, 8.7_
 
 - [ ] 8. M8: Guided demonstration, Kiro hooks, security tests and final verification (depends on M6 and M5; independent of M7)
-  - [ ] 8.1 Extend the demo repository and add `backend/app/demo_workshop.py`
+  - [x] 8.1 Extend the demo repository and add `backend/app/demo_workshop.py`
     - Edit files under `backend/demo/flawed_project/` (modules stay at 4 or more) so the demo has at least one function or class without a docstring (score-moving), plus an unused import (in `isolated.py`, not the syntax-broken `broken.py`), trailing whitespace in `legacy.py` and a file lacking a final newline. Use no fabricated values.
     - `ensure_demo_workspace(session_id)` copies the read-only demo into a per-session workspace through `create_workspace`. The demo source is never modified.
     - _Requirements: 8.1, 8.13, 8.14, 8.20, 13.13_
-  - [ ] 8.2 Add the demo endpoint and public fail-closed static demo
+  - [x] 8.2 Add the demo endpoint and public fail-closed static demo
     - `POST /api/demo/workshop` in `routers/workshop.py` (per-session demo workspace). In public mode with unhealthy isolation, serve a read-only `analyze()` of the demo computed in memory with no session, workspace, DB row or file created.
     - _Requirements: 8.13, 13.13, 13.22_
-  - [ ] 8.3 Implement the guided flow UI
+  - [x] 8.3 Implement the guided flow UI
     - Create `components/workshop/GuidedDemoFlow.tsx` driving: analyse original, generate repairs (AI optional and labelled), review, accept selected (excluding `potentially_changing` and `high` risk from any accept-all), reanalyse, view improvement, download. State that Documentation_Stubs raise the documentation component by docstring presence only. Add a "Guided Demo" mode in `WorkshopPage.tsx`. All numbers come from API responses.
     - _Requirements: 8.2, 8.3, 8.4, 8.5, 8.7, 8.8, 8.18, 8.21_
-  - [ ] 8.4 Write demo verification tests
+  - [x] 8.4 Write demo verification tests
     - File `backend/tests/test_workshop_demo.py`. `test_workshop_demo_scores_match_analyze`: run the flow with deterministic repairs, recompute Original and Recovered Health Score, delta and Resurrection Progress with `analyze()` and `compare_snapshots()` on the actual workspace contents and assert equality. Assert a positive delta occurs only with at least one resolved `docstring.missing_function` or `docstring.missing_class` finding, and a zero or negative delta is reported as computed. Assert the whole flow completes with Ollama unavailable and the demo source files are unchanged.
     - _Requirements: 8.3, 8.4, 8.6, 8.7, 8.9, 8.10, 8.16, 8.17, 8.19_
-  - [ ] 8.5 Create the Kiro hooks
+  - [x] 8.5 Create the Kiro hooks
     - Create three files under `.kiro/hooks/` in the format the installed Kiro accepts (v1 JSON via the hook creation tool, or the legacy `.kiro.hook` format if v1 is rejected): focused tests on save of `backend/app/(workspace|repairs|ai_repairs|export).py`, a security review reminder on save of `backend/app/(workspace|archive|ai_repairs).py`, and an API documentation check on save of `backend/app/routers/*.py`. Record which format was accepted.
     - Correction: matchers must also cover nested files, using recursive globs such as `backend/app/repairs/**/*.py` in addition to the top-level modules (`backend/app/workspace.py`, `ai_repairs.py`, `export.py`). Apply the same recursive pattern to the security review and API documentation hooks where they cover a directory.
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
-  - [ ] 8.6 Write remaining security and repository hygiene tests
+  - [x] 8.6 Write remaining security and repository hygiene tests
     - File `backend/tests/test_workshop_security.py`. `git check-ignore` reports the workspace root, `backend/data/` and SQLite paths as ignored and `.kiro/` as not ignored. Logs for cleanup, export and AI contain no file content, file names or secret matches. Security response headers (CSP) are present on Workshop responses. Confirm Workshop code never imports, executes or installs workspace content (static scan of `workspace.py`, `repairs/`, `export.py` for `exec`, `eval`, `subprocess`, `importlib` use on workspace data). Add any listed test from requirement 10 still missing (check each of 10.1 to 10.22 against the test files).
     - _Requirements: 10.4, 10.12, 11.5, 11.9, 4.12, 5.7, 2.26_
-  - [ ] 8.7 Update steering documents
+  - [x] 8.7 Update steering documents
     - Edit `.kiro/steering/tech-stack.md` (new modules, no new pip packages, hand-rolled highlighter and measured gzip size), `testing.md` (Workshop test files, property tags P1 to P14, commands), `security.md` (sessions, CSRF, loopback AI rules, redaction, `resolve_path`) and `project-structure.md` (new backend modules and frontend components).
     - _Requirements: 1.2, 7.4_
-  - [ ] 8.8 Update README and API documentation
+  - [x] 8.8 Update README and API documentation
     - Edit `README.md`: Workshop usage, new environment variables, `uvicorn app.main:app --workers 1` requirement, local versus public mode, endpoint table from the design, honest statement of static-only verification. Do not claim anything that was not run.
     - _Requirements: 13.23, 12.5, 6.7_
-  - [ ] 8.9 Trigger each hook once and record the outcome
+  - [x] 8.9 Trigger each hook once and record the outcome
     - Save one matching file for each of the three hooks and observe whether each fired. Record "fired" or "did not fire" exactly as observed. Do not invent outcomes.
     - Correction: the focused-tests hook must also be triggered by saving a nested file under `backend/app/repairs/` (for example `backend/app/repairs/deterministic.py`), and that result is recorded separately. If the nested edit does not fire, fix the pattern and re-run.
     - _Requirements: 9.5, 9.6_
-  - [ ] 8.10 Update `KIRO_USAGE.md`
+  - [x] 8.10 Update `KIRO_USAGE.md`
     - Add only Kiro features actually used in Phase 4A (spec workflow, steering, hooks that fired, subagents if used). Label any planned but unused feature as not used or omit it. Record the hook format that was accepted.
     - _Requirements: 1.4, 1.5, 9.6_
-  - [ ] 8.11 Checkpoint - final verification and report
+  - [-] 8.11 Checkpoint - final verification and report
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q` (expect exit 0, all pre-existing and new tests, Hypothesis tests at 100 or more examples), then in `frontend` `npm.cmd run build` and `npm.cmd run lint` (expect exit 0). Run `git status` and `git check-ignore -v .kiro/` (expect no output).
     - Walk the guided demo once with Ollama stopped and confirm every step completes. Write a final report listing actual test counts, build and lint results, hook outcomes, skipped items (for example M7) and known limitations. Stop after Phase 4A. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 12.1, 12.5, 12.6, 10.5, 8.7_
