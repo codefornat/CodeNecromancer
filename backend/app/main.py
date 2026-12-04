@@ -19,6 +19,7 @@ from starlette.requests import Request
 from app import sessions, workspace
 from app.config import settings
 from app.routers import health, projects, recovery, resurrection, session, workshop
+from app.routers import workshop_diff
 from app.routers.projects import ArchiveRejected
 
 logger = logging.getLogger(__name__)
@@ -112,6 +113,10 @@ async def _cleanup_loop() -> None:
 async def lifespan(_app: FastAPI):
     validate_public_startup(settings, os.environ, sys.argv)
     sessions.clear_stale_reservations()
+    try:  # finish or abort interrupted apply/rollback operations before the first request
+        await asyncio.to_thread(workspace.recover_interrupted_operations)
+    except Exception:
+        logger.exception("workspace recovery failed")
     cleanup_task = asyncio.create_task(_cleanup_loop())
     try:
         yield
@@ -307,4 +312,7 @@ app.include_router(recovery.router, prefix="/api")
 app.include_router(resurrection.router, prefix="/api")
 app.include_router(session.router, prefix="/api")
 app.include_router(workshop.router, prefix="/api")
+from app.routers import workshop_verify  # noqa: E402
+app.include_router(workshop_verify.router, prefix="/api")
+app.include_router(workshop_diff.router, prefix="/api")
 

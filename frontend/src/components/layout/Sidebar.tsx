@@ -20,6 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'AI Recovery', to: '/recovery' },
   { label: 'Software DNA', to: '/architecture' },
   { label: 'Verified Resurrection', to: '/resurrection' },
+  { label: 'Resurrection Workshop', to: '/workshop' },
 ]
 
 const COMING_SOON_ITEMS: ComingSoonItem[] = [

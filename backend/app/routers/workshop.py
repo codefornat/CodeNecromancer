@@ -5,6 +5,7 @@ Uploaded bytes are stored and read, never executed.
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
 from app import ownership, sessions, storage, workspace
@@ -36,6 +37,7 @@ def _public(row: dict) -> dict:
         "file_count": row["file_count"],
         "bytes_used": row["bytes_used"],
         "degraded": bool(row["degraded"]),
+        "accepted_count": repair_store.count_by_status(row["id"], RepairStatus.ACCEPTED),
     }
 
 
@@ -121,7 +123,62 @@ def list_repairs(
     repairs = repair_store.list_repairs(row["id"], status)
     if file is not None:
         repairs = [r for r in repairs if r.file == file]
-    return {"workspace_id": row["id"], "repairs": _dump(repairs), "disclaimer": DISCLAIMER}
+    return {
+        "workspace_id": row["id"],
+        "repairs": _dump(repairs),
+        "history": repair_store.history(row["id"]),
+        "disclaimer": DISCLAIMER,
+    }
+
+
+class AcceptRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm_behaviour_impact: bool = False
+
+
+def _owned_repair(repair_id: str, session_hash: str = Depends(sessions.require_session)) -> Repair:
+    """The repair, or the same 404 whether it is missing or belongs to another session."""
+    repair = repair_store.find_repair(repair_id)
+    project_id = workspace.project_id_of(repair.workspace_id) if repair else None
+    if repair is None or project_id is None or not ownership.is_project_visible(project_id, session_hash):
+        raise _error(404, "repair_not_found", "Repair not found.")
+    workspace.ensure_not_expired(repair.workspace_id)
+    return repair
+
+
+def _decision(call, *args) -> JSONResponse | dict:
+    try:
+        return call(*args).model_dump(mode="json")
+    except engine.DependentRepairs as exc:
+        return JSONResponse(
+            status_code=409,
+            content={"detail": exc.detail["message"], "code": "dependent_repairs", "dependents": exc.dependents},
+        )
+
+
+@router.post("/workshop/repairs/{repair_id}/accept")
+def accept_repair(
+    body: AcceptRequest | None = None,
+    repair: Repair = Depends(_owned_repair),
+    session_hash: str = Depends(sessions.require_session),
+) -> dict:
+    """Apply one proposed repair. `potentially_changing` repairs need `confirm_behaviour_impact: true`."""
+    return _decision(engine.accept_repair, repair.id, session_hash, bool(body and body.confirm_behaviour_impact))
+
+
+@router.post("/workshop/repairs/{repair_id}/reject")
+def reject_repair(
+    repair: Repair = Depends(_owned_repair), session_hash: str = Depends(sessions.require_session)
+) -> dict:
+    return _decision(engine.reject_repair, repair.id, session_hash)
+
+
+@router.post("/workshop/repairs/{repair_id}/rollback")
+def rollback_repair(
+    repair: Repair = Depends(_owned_repair), session_hash: str = Depends(sessions.require_session)
+) -> dict:
+    return _decision(engine.rollback_repair, repair.id, session_hash)
 
 
 @router.post("/workshop/projects/{project_id}/repairs/regenerate-stale", status_code=201)

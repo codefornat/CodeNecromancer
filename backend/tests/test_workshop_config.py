@@ -1,11 +1,18 @@
+import os
+
 import pytest
 from pydantic import ValidationError
 
 from app.config import Settings
 
 
-def test_defaults(monkeypatch):
-    monkeypatch.delenv("NECROMANCER_DEPLOYMENT_MODE", raising=False)
+@pytest.fixture(autouse=True)
+def _clean_necromancer_env(monkeypatch):
+    for name in [n for n in os.environ if n.upper().startswith("NECROMANCER_")]:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults():
     s = Settings(_env_file=None)
     assert s.deployment_mode == "local"
     assert s.session_secret is None

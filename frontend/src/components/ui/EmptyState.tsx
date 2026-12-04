@@ -1,4 +1,12 @@
-export default function EmptyState() {
+interface EmptyStateProps {
+  title?: string
+  message?: string
+}
+
+export default function EmptyState({
+  title = 'No repositories yet',
+  message = 'Repository analysis is coming in a future phase. Import a Python project to diagnose its health and generate recovery recommendations.',
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center" role="status">
       {/* Icon */}
@@ -13,11 +21,10 @@ export default function EmptyState() {
       </div>
       <div>
         <p className="font-medium mb-1" style={{ color: 'var(--color-text)' }}>
-          No repositories yet
+          {title}
         </p>
         <p className="text-sm max-w-xs" style={{ color: 'rgba(248,250,252,0.5)' }}>
-          Repository analysis is coming in a future phase.
-          Import a Python project to diagnose its health and generate recovery recommendations.
+          {message}
         </p>
       </div>
     </div>

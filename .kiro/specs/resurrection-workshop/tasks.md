@@ -147,101 +147,101 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
     - Run `backend\.venv\Scripts\python.exe -c "from app.analysis import analyze, RULESET_VERSION; print(RULESET_VERSION)"` from `backend` and expect `2`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 10.5, 3.37_
 
-- [ ] 4. M4: Repair application, rollback and crash recovery (depends on M3)
-  - [ ] 4.1 Implement the workspace lock, lease epoch and fencing in `backend/app/workspace.py`
+- [x] 4. M4: Repair application, rollback and crash recovery (depends on M3)
+  - [x] 4.1 Implement the workspace lock, lease epoch and fencing in `backend/app/workspace.py`
     - `acquire_lease` (in-process lock plus DB lease, `BEGIN IMMEDIATE`, increments `lease_epoch`, 5 s wait then 409 `workspace_busy`, 60 s lease with heartbeat every 15 s), `release_lease` on every exit path, epoch re-check helper (409 `lease_lost`). Takeover of an expired lease runs `reconcile_workspace` first.
     - Correction: this task extends the minimal infrastructure from 2.14 (heartbeat, takeover with reconciliation, fencing on every write and commit) rather than creating it. Every mutating operation (apply, rollback, reject, regenerate, reconciliation, cleanup) holds the lock for its entire duration, including reconciliation, cleanup and file replacement, not only the file write.
     - _Requirements: 4.14, 4.15, 4.16, 4.17, 4.36, 4.37_
-  - [ ] 4.2 Implement backups, journal and `apply_seq` in `backend/app/workspace.py`
+  - [x] 4.2 Implement backups, journal and `apply_seq` in `backend/app/workspace.py`
     - `write_backup` (exact bytes, `fsync`, hash verified), `begin_journal`, `mark_file_replaced`, `commit_journal` (same DB transaction as the repair status change), `next_apply_seq` (monotonic, under the lease), Windows `os.replace` retry with backoff. Reserve size delta plus backup bytes before writing (413 `workspace_quota_exceeded`).
     - _Requirements: 4.13, 4.18, 4.19, 4.26, 4.29, 4.32, 4.33, 2.33_
-  - [ ] 4.3 Implement reconciliation and startup recovery in `backend/app/workspace.py`
+  - [x] 4.3 Implement reconciliation and startup recovery in `backend/app/workspace.py`
     - `reconcile_workspace` follows the design decision table (roll forward when the file equals the post-hash, abort when it equals the pre-hash, quarantine and set `degraded` for any other hash). It is idempotent. `recover_interrupted_operations` runs in the `main.py` lifespan before the first request and on every lease acquisition. Mutating calls on a degraded workspace return 409 `workspace_degraded`.
     - Correction: `reconcile_workspace` must run inside the workspace lock for its whole duration, including quarantine and the status update, whether it is called at startup, on lease takeover or on demand. A startup pass that cannot acquire a workspace lock skips it and marks it for retry. Add a test that reconciliation does not run while another holder has the lock.
     - _Requirements: 4.21, 4.34, 4.35_
-  - [ ] 4.4 Implement accept, reject and rollback in `backend/app/repairs/engine.py`
+  - [x] 4.4 Implement accept, reject and rollback in `backend/app/repairs/engine.py`
     - `accept_repair` order: lease, hash check against `base_sha256` (stale 409), `confirm_behaviour_impact` check (422 `confirmation_required`), syntax and structural validation (422 `validation_failed`), backup, journal, temp write, `os.replace`, DB commit. `reject_repair` changes no file. `rollback_repair` checks dependents by `apply_seq` (409 `dependent_repairs` in reverse order) and the post-hash (409 `rollback_conflict`), then restores the exact backup bytes without decoding. Record UTC decision times.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.20, 4.27, 4.28, 4.30, 4.31, 3.19_
-  - [ ] 4.5 Add accept, reject and rollback endpoints to `backend/app/routers/workshop.py`
+  - [x] 4.5 Add accept, reject and rollback endpoints to `backend/app/routers/workshop.py`
     - `POST /api/workshop/repairs/{id}/accept|reject|rollback` with ownership through the repair's workspace, CSRF, and the error codes in the design. Add a change-history list to the repairs response (decision, UTC timestamp).
     - _Requirements: 4.7, 4.10, 13.6, 13.10_
-  - [ ] 4.6 Write Property 1 test: original copy immutability
+  - [x] 4.6 Write Property 1 test: original copy immutability
     - File `backend/tests/test_workshop_properties_apply.py`. Hypothesis (at least 100 examples) over random sequences of generate, accept, reject, rollback, regenerate: every byte under `original/` equals the imported bytes.
     - **Property 1: Original_Copy immutability**
     - **Validates: Requirements 2.2, 4.2**
-  - [ ] 4.7 Write Property 3, 4 and 5 tests
+  - [x] 4.7 Write Property 3, 4 and 5 tests
     - Same file. Rejection leaves `working/` byte-identical (**Property 3**). Proposals failing `ast.parse` leave the file unchanged and return a validation failure (**Property 4**). A recorded `base_sha256` differing from the current file blocks apply, marks the repair `stale` and leaves the file unchanged (**Property 5**).
     - **Property 3: Rejection leaves the Working_Copy unchanged**
     - **Property 4: Unparsable proposals never reach disk**
     - **Property 5: Stale base hash blocks application**
     - **Validates: Requirements 4.8, 4.5, 4.6, 4.3, 4.4, 4.22**
-  - [ ] 4.8 Write Property 6 and 12 tests
+  - [x] 4.8 Write Property 6 and 12 tests
     - File `backend/tests/test_workshop_rollback.py`. Accept then roll back in reverse `apply_seq` order restores the pre-accept bytes (**Property 6**). Rollback restores exact bytes for any BOM, declared encoding and LF, CRLF or mixed endings, with equal SHA-256 (**Property 12**). Example tests for `dependent_repairs` ordering and `rollback_conflict`.
     - **Property 6: Accept/rollback round trip**
     - **Property 12: Rollback restores exact bytes**
     - **Validates: Requirements 4.9, 4.10, 4.27, 4.28, 4.29, 4.30, 4.31**
-  - [ ] 4.9 Write Property 10 and fault-injection tests
+  - [x] 4.9 Write Property 10 and fault-injection tests
     - File `backend/tests/test_workshop_recovery.py`. For both apply and rollback, inject failure at four points: before `os.replace`, after `os.replace` and before the `file_replaced` update, after `file_replaced` and before the DB commit, after the DB commit. After each, run reconciliation twice and assert the file is entirely prior or entirely new and the repair status agrees with the file.
     - **Property 10: Crash-safe atomic apply**
     - **Validates: Requirements 4.13, 4.20, 4.21, 10.8, 10.15**
-  - [ ] 4.10 Write Property 13 and fencing tests
+  - [x] 4.10 Write Property 13 and fencing tests
     - Same file or `backend/tests/test_workshop_fencing.py`. Hypothesis over file hash class (pre, post, other), journal state, DB status and run count: state after one run equals state after N runs, and a hash that is neither pre nor post is never overwritten and degrades the workspace. Fencing: a stale-epoch holder cannot write or commit (409 `lease_lost`), and takeover happens only after reconciliation.
     - **Property 13: Journal reconciliation is idempotent**
     - **Validates: Requirements 4.34, 4.35, 4.36, 4.37, 10.16**
-  - [ ] 4.11 Write concurrency and API tests for apply endpoints
+  - [x] 4.11 Write concurrency and API tests for apply endpoints
     - File `backend/tests/test_workshop_apply_api.py`. Two threads accept repairs on one workspace: one success plus one 409 `workspace_busy`, or two serialised successes, with `working/` and DB consistent. API tests for accept, reject, rollback and regenerate-stale covering success, validation error, `confirmation_required`, `stale`, `reimport_required`, cross-session 404 and CSRF failure.
     - _Requirements: 10.3, 10.7, 3.19, 4.15_
-  - [ ] 4.12 Checkpoint - M4 verification
+  - [x] 4.12 Checkpoint - M4 verification
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q`. Expect exit 0 with M4 tests passing (all Hypothesis tests at 100 or more examples). Record actual counts.
     - Run the recovery tests alone with `backend\.venv\Scripts\python.exe -m pytest backend/tests/test_workshop_recovery.py backend/tests/test_workshop_fencing.py -q` and expect exit 0. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 10.5, 10.8, 10.15, 10.16_
 
-- [ ] 5. M5: Workshop frontend and diff viewer (depends on M4)
-  - [ ] 5.1 Add server-side diff rows in `backend/app/repairs/diff.py` and an endpoint
+- [x] 5. M5: Workshop frontend and diff viewer (depends on M4)
+  - [x] 5.1 Add server-side diff rows in `backend/app/repairs/diff.py` and an endpoint
     - `difflib`-based side-by-side rows `{line, kind: added|removed|unchanged, text}` for a repair. Return them in the repair response or via `GET /api/workshop/repairs/{id}/diff` in `routers/workshop.py`. Add unit tests in `backend/tests/test_repairs_diff.py`.
     - _Requirements: 7.2, 7.3_
-  - [ ] 5.2 Update `frontend/src/api/client.ts` for sessions, CSRF and Workshop calls
+  - [x] 5.2 Update `frontend/src/api/client.ts` for sessions, CSRF and Workshop calls
     - `apiFetch` uses `credentials: 'include'`, calls `GET /api/session` at load and after reload or a 403 `csrf_failed`, keeps the CSRF token in memory only, and sends `X-Requested-With` and `X-CSRF-Token` on non-GET requests. `uploadProject` sets `xhr.withCredentials = true` and the same headers. Existing call sites stay unchanged.
     - Add typed functions: `getWorkshopState`, `createWorkspace`, `generateRepairs`, `listRepairs`, `acceptRepair`, `rejectRepair`, `rollbackRepair`, `regenerateStaleRepairs`, `reanalyzeWorkspace`, `downloadWorkspaceExport`, `getAiStatus`, `runWorkshopDemo`, `getRepairDiff`.
     - _Requirements: 13.20, 7.1, 12.3_
-  - [ ] 5.3 Add the route, sidebar entry, page shell, project selector and file explorer
+  - [x] 5.3 Add the route, sidebar entry, page shell, project selector and file explorer
     - Edit `frontend/src/App.tsx` (route `workshop`) and `components/layout/Sidebar.tsx` (`NAV_ITEMS` entry). Create `pages/WorkshopPage.tsx`, `components/workshop/ProjectSelector.tsx`, `FileExplorer.tsx`, `ReimportRequiredBanner.tsx`. Keep all existing routes and sidebar entries.
     - _Requirements: 7.1, 7.2, 7.6_
-  - [ ] 5.4 Implement the highlighter and diff viewer
+  - [x] 5.4 Implement the highlighter and diff viewer
     - Create `components/workshop/pythonHighlight.ts` (hand-rolled tokenizer: keywords, strings, comments, numbers, no dependency) and `DiffViewer.tsx` (side by side, `+` and `-` markers in addition to colour).
     - _Requirements: 7.2, 7.3, 7.4, 12.4_
-  - [ ] 5.5 Implement repair list, badges, confirmation dialog, history and rollback controls
+  - [x] 5.5 Implement repair list, badges, confirmation dialog, history and rollback controls
     - Create `RepairList.tsx` (filters by file and status, stale label with regenerate action, documentation stub label with the "docstring presence, not quality" sentence), `RiskBadge.tsx`, `ValidationBadges.tsx` (syntax, structural, runtime `not_verified`), `ConfirmBehaviourImpactDialog.tsx` (unchecked checkbox keeps accept disabled), `ChangeHistory.tsx` (UTC timestamps). Show the notice that heuristic repairs do not guarantee preserved runtime behaviour. No bulk accept for `potentially_changing` or `high` risk.
     - _Requirements: 3.10, 3.11, 3.14, 3.16, 3.20, 3.39, 4.7, 4.25, 7.2, 7.11_
-  - [ ] 5.6 Implement states, accessibility and responsive layout
+  - [x] 5.6 Implement states, accessibility and responsive layout
     - Reuse `LoadingState`, `EmptyState`, `ErrorState`. Progress indicator with an accessible name, empty state with no repairs, errors shown while prior data stays visible. Keyboard operation, `aria-label` on icon-only controls, text labels for risk and status, palette tokens from `index.css`, no horizontal page scroll from 360 px to 1920 px (tab switcher below the `md:` breakpoint).
     - _Requirements: 7.5, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12_
-  - [ ] 5.7 Checkpoint - M5 verification
+  - [x] 5.7 Checkpoint - M5 verification
     - In `frontend`: `npm.cmd run build` and `npm.cmd run lint` must both exit 0. Check the gzip size of the Workshop chunk and record it (no new runtime dependency expected: `git diff --stat frontend/package.json` shows no dependency additions).
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q` and expect exit 0. Manual check by the user: keyboard-only pass over the page, 360 px and 1920 px widths. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 12.1, 12.4, 7.4_
 
-- [ ] 6. M6: Verified Resurrection integration and repository export (depends on M4; sub-task 6.4 also needs M5)
-  - [ ] 6.1 Implement reanalysis in `backend/app/routers/workshop.py`
+- [x] 6. M6: Verified Resurrection integration and repository export (depends on M4; sub-task 6.4 also needs M5)
+  - [x] 6.1 Implement reanalysis in `backend/app/routers/workshop.py`
     - `POST /api/workshop/projects/{id}/reanalyze`: 409 `no_accepted_repairs` when none accepted. Otherwise read `working/` files, call `analyze()`, `storage.create_version` with the original as parent, set ownership of the new version, return `{recovered_project_id}`. Existing comparison endpoint accepts the version unchanged and can return `resurrection_progress` as a separate key.
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.8, 6.9, 6.15, 13.4_
-  - [ ] 6.2 Implement `backend/app/export.py`
+  - [x] 6.2 Implement `backend/app/export.py`
     - `build_zip(workspace_id)`: sorted POSIX entry names, fixed `ZipInfo` timestamp `(1980,1,1,0,0,0)`, `ZIP_DEFLATED`, working tree only, exclude `.journal/`, `original/` and any path failing confinement or link checks, no absolute, drive-letter, backslash or `..` entries. Reject over-limit workspaces with 413. Log only workspace id, entry count and bytes.
     - Correction: `build_zip` and the export endpoint refuse a workspace whose status is `degraded` (needs_attention) with 409 `workspace_degraded`. No normal recovered-repository export is produced for it. If a diagnostic export is offered, it needs an explicit request parameter, a `DIAGNOSTIC-NOT-A-RECOVERY.txt` entry and a filename that says diagnostic, and it excludes every quarantined or unreconciled file. Hold the workspace lock while the export reads the tree.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
-  - [ ] 6.3 Add report additions and the export endpoint to `backend/app/routers/workshop.py`
+  - [x] 6.3 Add report additions and the export endpoint to `backend/app/routers/workshop.py`
     - `GET /api/workshop/projects/{id}/export` with the export rate limit. Report endpoint returns `export_report` output plus the keys `what_was_verified` and `what_was_not_verified` (literal lists from the requirements), Static_Verification labelling, the heuristic repair disclaimer and the Documentation_Stub statement. `export_report` and `compare_snapshots` signatures stay unchanged.
     - _Requirements: 5.1, 6.6, 6.7, 8.11, 8.12, 3.11, 3.39, 13.16_
-  - [ ] 6.4 Implement the results UI
+  - [x] 6.4 Implement the results UI
     - Create `components/workshop/VerifiedPanel.tsx` and add reanalyse and download controls to `WorkshopPage.tsx`. Show Original and Recovered Health Score, resolved, persistent and new findings, file-level changes, and "Resurrection Progress (findings addressed)" under a distinct label with the note that it is not the Health Score. Show "What was verified" and "What was NOT verified". Values come from API responses only.
     - _Requirements: 6.4, 6.7, 6.13, 8.11, 8.12, 8.21_
-  - [ ] 6.5 Write Property 7 and 8 tests and integration API tests
+  - [x] 6.5 Write Property 7 and 8 tests and integration API tests
     - File `backend/tests/test_workshop_export_reanalysis.py`. Two exports of an unchanged working tree are byte-identical with accepted content only (**Property 7**). Repeated `compare_snapshots` of a fixed pair gives identical resolved, persistent and new sets (**Property 8**). API tests: reanalyse (success, `no_accepted_repairs`, cross-session 404), report keys, export ZIP opens with `zipfile.ZipFile` and contains no unsafe entry names, export 413, log output contains no source content.
     - **Property 7: Export determinism and accepted-only content**
     - **Property 8: Comparison determinism**
     - Add tests for the degraded rule: export of a `degraded` workspace returns 409 `workspace_degraded` and no ZIP; if a diagnostic export exists, it is labelled as diagnostic and contains no quarantined or unreconciled file.
     - **Validates: Requirements 5.2, 5.4, 5.6, 5.7, 6.8, 6.9**
-  - [ ] 6.6 Checkpoint - M6 verification
+  - [x] 6.6 Checkpoint - M6 verification
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q` (expect exit 0) and, in `frontend`, `npm.cmd run build` and `npm.cmd run lint` (expect exit 0). Record the actual results.
     - Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 12.1, 10.5_

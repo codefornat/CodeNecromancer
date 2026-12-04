@@ -83,6 +83,13 @@ ID_ROUTES = [
     ("POST", "/api/workshop/projects/{project_id}/repairs/generate"),
     ("GET", "/api/workshop/projects/{project_id}/repairs"),
     ("POST", "/api/workshop/projects/{project_id}/repairs/regenerate-stale"),
+    ("POST", "/api/workshop/projects/{project_id}/reanalyze"),
+    ("GET", "/api/workshop/projects/{project_id}/export"),
+    ("GET", "/api/workshop/projects/{project_id}/report"),
+    ("POST", "/api/workshop/repairs/{repair_id}/accept"),
+    ("POST", "/api/workshop/repairs/{repair_id}/reject"),
+    ("POST", "/api/workshop/repairs/{repair_id}/rollback"),
+    ("GET", "/api/workshop/repairs/{repair_id}/diff"),
 ]
 
 # Routes without any identifier. Collections are covered by the list tests, the rest take no
@@ -141,7 +148,11 @@ def world(clients):
     vid = a.post(f"/api/projects/{pid}/versions?name=v", content=archive_bytes(FILES), headers=ZIP).json()["id"]
     plan = a.post(f"/api/projects/{pid}/recovery-plan")
     assert plan.status_code == 201, plan.text
-    return {"a": a, "b": b, "pid": pid, "vid": vid, "plan_id": plan.json()["id"], "workspace_id": created["workspace_id"]}
+    generated = a.post(f"/api/workshop/projects/{pid}/repairs/generate")
+    assert generated.status_code == 201, generated.text
+    repairs = generated.json()["repairs"]
+    assert repairs, "fixture must yield at least one repair for the repair_id routes"
+    return {"repair_id": repairs[0]["id"], "a": a, "b": b, "pid": pid, "vid": vid, "plan_id": plan.json()["id"], "workspace_id": created["workspace_id"]}
 
 
 def state_snapshot() -> dict:
@@ -166,6 +177,8 @@ def send(client, method, template, ids):
     if template.endswith("/versions") and method == "POST":
         url += "?name=v"
         kwargs = {"content": archive_bytes(FILES), "headers": ZIP}
+    elif template.endswith("/report") and "/workshop/" in template:
+        url += f"?recovered_id={ids['recovered_id']}"
     elif template.endswith("/progress"):
         kwargs = {"json": {"completed_ids": []}}
     return client.request(method, url, **kwargs)
@@ -181,9 +194,9 @@ def test_session_isolation_for_every_id_route(world, method, template):
     a, b = world["a"], world["b"]
     real = {
         "project_id": world["pid"], "original_id": world["pid"], "recovered_id": world["vid"],
-        "plan_id": world["plan_id"], "path": "a.py",
+        "plan_id": world["plan_id"], "path": "a.py", "repair_id": world["repair_id"],
     }
-    absent = {**real, "project_id": MISSING_ID, "original_id": MISSING_ID, "recovered_id": MISSING_ID}
+    absent = {**real, "project_id": MISSING_ID, "original_id": MISSING_ID, "recovered_id": MISSING_ID, "repair_id": MISSING_ID}
     before = state_snapshot()
     denied = send(b, method, template, real)
     missing = send(b, method, template, absent)

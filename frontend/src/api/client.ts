@@ -146,12 +146,24 @@ const CODE_MESSAGES: Record<string, string> = {
   workspace_capacity_reached: 'The server is at its workspace capacity. Try again later.',
   reimport_required: 'This project has no workspace on the server. Import the repository again.',
   source_immutable: 'The imported source of an existing project cannot be replaced. Import it as a new project.',
+  stale: 'This repair is out of date because the file changed. Regenerate stale repairs and review the new proposal.',
+  workspace_busy: 'Another change is being applied to this workspace. Wait a moment and try again.',
+  workspace_degraded: 'This workspace needs attention and cannot be used for further changes or export.',
+  lease_lost: 'The workspace lock was lost while applying the change. Nothing was changed; try again.',
+  confirmation_required: 'Confirm that you understand this repair may change runtime behaviour before accepting it.',
+  validation_failed: 'The repair no longer passes validation, so it was not applied.',
+  dependent_repairs: 'Later accepted repairs depend on this one. Roll those back first.',
+  rollback_conflict: 'The file changed after this repair was applied, so it cannot be rolled back safely.',
+  no_accepted_repairs: 'Accept at least one repair before reanalysing.',
+  workspace_quota_exceeded: 'This change would exceed the workspace storage limit.',
 }
 
 /** Typed API error: HTTP status, machine-readable code (or null) and a user-readable message. */
 export class ApiError extends Error {
   status: number
   code: string | null
+  /** Repair ids that block a rollback (code dependent_repairs). */
+  dependents: string[] = []
   constructor(status: number, message: string, code: string | null = null) {
     super(message)
     this.status = status
@@ -168,7 +180,10 @@ function bodyCode(body: unknown): string | null {
 export function apiErrorFrom(status: number, body: unknown): ApiError {
   const code = bodyCode(body)
   const mapped = code ? CODE_MESSAGES[code] : undefined
-  return new ApiError(status, mapped ?? responseError(status, body), code)
+  const error = new ApiError(status, mapped ?? responseError(status, body), code)
+  const dependents = body && typeof body === 'object' ? (body as { dependents?: unknown }).dependents : undefined
+  if (Array.isArray(dependents)) error.dependents = dependents.filter((d): d is string => typeof d === 'string')
+  return error
 }
 
 // Session and CSRF. The backend issues an HttpOnly session cookie and a CSRF token via
@@ -344,6 +359,7 @@ export interface SnapshotComparison {
     persistent: { before: Finding; after: Finding }[]
     new: Finding[]
     unverifiable: { side: string; finding: Finding; reason: string }[]
+    non_comparable_rules?: string[]
   }
   cycles?: { available: boolean; before: string[][] | null; after: string[][] | null }
   limitations: string[]
@@ -368,3 +384,160 @@ export async function downloadResurrectionReport(original: string, recovered: st
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+// ---- Resurrection Workshop ----
+
+export type RepairRisk = 'low' | 'medium' | 'high'
+export type RepairStatus = 'proposed' | 'accepted' | 'rejected' | 'stale' | 'rolled_back'
+export type RepairKind = 'docstring_stub' | 'unused_import' | 'trailing_whitespace' | 'final_newline'
+
+export interface Repair {
+  id: string
+  workspace_id: string
+  rule_id: string
+  symbol_id: string | null
+  file: string
+  line: number | null
+  kind: RepairKind
+  original_code: string
+  proposed_code: string
+  explanation: string
+  risk: RepairRisk
+  expected_benefit: string
+  behaviour_impact: 'none_expected' | 'potentially_changing'
+  validation: { syntax: 'passed' | 'failed'; structural: 'passed' | 'failed'; runtime: 'not_verified' }
+  source: 'deterministic' | 'ai'
+  status: RepairStatus
+  base_sha256: string
+  post_sha256: string | null
+  apply_seq: number | null
+  documentation_stub: boolean
+  ai_generated: boolean
+  created_at: string
+  decided_at: string | null
+  disclaimer: string
+}
+
+export interface HistoryItem {
+  repair_id: string
+  file: string
+  kind: string
+  decision: 'accepted' | 'rejected' | 'rolled_back' | 'stale'
+  at: string
+  apply_seq: number | null
+}
+
+export interface WorkshopState {
+  status: string
+  project_id: string
+  workspace_id: string
+  created_at: string
+  expires_at: string | null
+  file_count: number
+  bytes_used: number
+  degraded: boolean
+  accepted_count?: number
+  name?: string
+}
+
+export interface RepairListResult {
+  repairs: Repair[]
+  summary?: Record<string, unknown>
+  disclaimer: string
+  history?: HistoryItem[]
+}
+
+export interface WorkspaceFile { path: string; size: number; sha256: string }
+export interface WorkspaceFileContent extends WorkspaceFile { content: string }
+
+export interface DiffRow {
+  left_line: number | null
+  right_line: number | null
+  kind: 'added' | 'removed' | 'unchanged' | 'changed'
+  left_text: string | null
+  right_text: string | null
+}
+export interface RepairDiff { repair_id: string; file: string; rows: DiffRow[]; truncated: boolean }
+
+const JSON_HEADERS = { 'Content-Type': 'application/json' }
+const wp = (id: string) => `/api/workshop/projects/${encodeURIComponent(id)}`
+const wr = (id: string) => `/api/workshop/repairs/${encodeURIComponent(id)}`
+
+export const getWorkshopState = (projectId: string) => apiFetch<WorkshopState>(wp(projectId))
+export const createWorkspace = (file: File, name: string) =>
+  apiFetch<WorkshopState>(`/api/workshop/workspace?name=${encodeURIComponent(name)}`, 120_000, { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file })
+export const listWorkspaceFiles = (projectId: string) => apiFetch<{ workspace_id: string; files: WorkspaceFile[] }>(`${wp(projectId)}/files`)
+export const readWorkspaceFile = (projectId: string, path: string) =>
+  apiFetch<WorkspaceFileContent>(`${wp(projectId)}/files/${path.split('/').map(encodeURIComponent).join('/')}`)
+export const generateRepairs = (projectId: string) =>
+  apiFetch<RepairListResult>(`${wp(projectId)}/repairs/generate`, 60_000, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({}) })
+export const listRepairs = (projectId: string, filter: { status?: RepairStatus; file?: string } = {}) => {
+  const query = new URLSearchParams()
+  if (filter.status) query.set('status', filter.status)
+  if (filter.file) query.set('file', filter.file)
+  const suffix = query.toString()
+  return apiFetch<RepairListResult>(`${wp(projectId)}/repairs${suffix ? `?${suffix}` : ''}`)
+}
+export const acceptRepair = (repairId: string, confirmBehaviourImpact: boolean) =>
+  apiFetch<Repair>(`${wr(repairId)}/accept`, 30_000, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ confirm_behaviour_impact: confirmBehaviourImpact }) })
+export const rejectRepair = (repairId: string) => apiFetch<Repair>(`${wr(repairId)}/reject`, 30_000, { method: 'POST' })
+export const rollbackRepair = (repairId: string) => apiFetch<Repair>(`${wr(repairId)}/rollback`, 30_000, { method: 'POST' })
+export const regenerateStaleRepairs = (projectId: string) =>
+  apiFetch<RepairListResult>(`${wp(projectId)}/repairs/regenerate-stale`, 60_000, { method: 'POST' })
+export const reanalyzeWorkspace = (projectId: string) =>
+  apiFetch<{ recovered_project_id: string }>(`${wp(projectId)}/reanalyze`, 120_000, { method: 'POST' })
+export const getRepairDiff = (repairId: string) => apiFetch<RepairDiff>(`${wr(repairId)}/diff`)
+export const getAiStatus = () => getAIAvailability()
+
+async function downloadBlob(path: string, fallbackName: string): Promise<void> {
+  const response = await fetch(`${BASE}${path}`, { credentials: 'include' })
+  if (!response.ok) throw apiErrorFrom(response.status, await response.json().catch(() => null))
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const match = /filename="?([^";]+)"?/i.exec(disposition)
+  const url = URL.createObjectURL(await response.blob())
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = match?.[1] ?? fallbackName
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export const downloadWorkspaceExport = (projectId: string) => downloadBlob(`${wp(projectId)}/export`, 'recovered-repository.zip')
+export const downloadWorkspaceReport = (projectId: string, recoveredId: string, format: 'json' | 'markdown') =>
+  downloadBlob(`${wp(projectId)}/report?recovered_id=${encodeURIComponent(recoveredId)}&format=${format}`, `resurrection-report.${format === 'json' ? 'json' : 'md'}`)
+
+export interface ResurrectionProgress {
+  available: boolean
+  status: 'measured' | 'not_applicable' | string
+  reason?: string
+  resolved?: number
+  persistent?: number
+  new_findings?: number
+  percent?: number | null
+  net_findings_delta?: number
+  file_removed?: number
+  unverifiable?: number
+  non_comparable_rules?: string[]
+  label?: string
+  note?: string
+}
+
+export interface ProgressComparisonResult extends ComparisonResult {
+  resurrection_progress?: ResurrectionProgress | null
+}
+
+export interface VerifiedReport {
+  available?: boolean
+  verification_type: string
+  what_was_verified: string[]
+  what_was_not_verified: string[]
+  repair_disclaimer?: string
+  documentation_stub_statement?: string
+  health_score: { original: number | null; recovered: number | null; delta: number | null }
+  resurrection_progress: ResurrectionProgress
+}
+
+export const getComparisonWithProgress = (original: string, recovered: string) =>
+  apiFetch<ProgressComparisonResult>(`/api/projects/${encodeURIComponent(original)}/comparisons/${encodeURIComponent(recovered)}?include_progress=true`, 30_000)
+export const getWorkspaceReport = (projectId: string, recoveredId: string) =>
+  apiFetch<VerifiedReport>(`${wp(projectId)}/report?recovered_id=${encodeURIComponent(recoveredId)}&format=json`, 30_000)

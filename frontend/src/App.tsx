@@ -5,6 +5,7 @@ import DashboardPage from './pages/DashboardPage'
 import RecoveryPage from './pages/RecoveryPage'
 import SoftwareDNAPage from './pages/SoftwareDNAPage'
 import VerifiedResurrectionPage from './pages/VerifiedResurrectionPage'
+import WorkshopPage from './pages/WorkshopPage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="recovery" element={<RecoveryPage />} />
           <Route path="architecture" element={<SoftwareDNAPage />} />
           <Route path="resurrection" element={<VerifiedResurrectionPage />} />
+          <Route path="workshop" element={<WorkshopPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -371,6 +371,237 @@
         "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
         "timestamp": 1796335600720
       }
+    ],
+    "4.1 Implement the workspace lock, lease epoch and fencing in `backend/app/workspace.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796336997932
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338073292
+      }
+    ],
+    "5.1 Add server-side diff rows in `backend/app/repairs/diff.py` and an endpoint": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796336998125
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338073538
+      }
+    ],
+    "6.1 Implement reanalysis in `backend/app/routers/workshop.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796336998438
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338073831
+      }
+    ],
+    "4.2 Implement backups, journal and `apply_seq` in `backend/app/workspace.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338087995
+      }
+    ],
+    "5.2 Update `frontend/src/api/client.ts` for sessions, CSRF and Workshop calls": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338088562
+      }
+    ],
+    "6.2 Implement `backend/app/export.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338088880
+      }
+    ],
+    "4.3 Implement reconciliation and startup recovery in `backend/app/workspace.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338099990
+      }
+    ],
+    "5.3 Add the route, sidebar entry, page shell, project selector and file explorer": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338100339
+      }
+    ],
+    "6.3 Add report additions and the export endpoint to `backend/app/routers/workshop.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338100676
+      }
+    ],
+    "4.4 Implement accept, reject and rollback in `backend/app/repairs/engine.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338110740
+      }
+    ],
+    "5.4 Implement the highlighter and diff viewer": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338111228
+      }
+    ],
+    "4.5 Add accept, reject and rollback endpoints to `backend/app/routers/workshop.py`": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338120348
+      }
+    ],
+    "5.5 Implement repair list, badges, confirmation dialog, history and rollback controls": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338121124
+      }
+    ],
+    "5.6 Implement states, accessibility and responsive layout": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338121410
+      }
+    ],
+    "4.6 Write Property 1 test: original copy immutability": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338132766
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341677601
+      }
+    ],
+    "4.9 Write Property 10 and fault-injection tests": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338133209
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341678557
+      }
+    ],
+    "6.4 Implement the results UI": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796338133709
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341679108
+      }
+    ],
+    "4.7 Write Property 3, 4 and 5 tests": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341677788
+      }
+    ],
+    "4.8 Write Property 6 and 12 tests": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341678251
+      }
+    ],
+    "4.10 Write Property 13 and fencing tests": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341678779
+      }
+    ],
+    "4.11 Write concurrency and API tests for apply endpoints": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341678952
+      }
+    ],
+    "6.5 Write Property 7 and 8 tests and integration API tests": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341679616
+      }
+    ],
+    "4.12 Checkpoint - M4 verification": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796341680402
+      },
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796386418308
+      }
+    ],
+    "4. M4: Repair application, rollback and crash recovery (depends on M3)": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796386418718
+      }
+    ],
+    "5.7 Checkpoint - M5 verification": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796386418916
+      }
+    ],
+    "5. M5: Workshop frontend and diff viewer (depends on M4)": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796386419129
+      }
+    ],
+    "6.6 Checkpoint - M6 verification": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796386419323
+      }
+    ],
+    "6. M6: Verified Resurrection integration and repository export (depends on M4; sub-task 6.4 also needs M5)": [
+      {
+        "executionId": "67e992a2-9399-47d1-bee3-e7f9f0ae96ea",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796386419506
+      }
     ]
   }
 }

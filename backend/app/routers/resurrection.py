@@ -42,17 +42,19 @@ def versions(project_id: str, project: dict = Depends(ownership.require_owned_pr
 
 
 @router.get('/projects/{original_id}/comparisons/{recovered_id}')
-def comparison(original_id: str, recovered_id: str, session_hash: str = Depends(require_session)) -> dict:
-    return build_comparison(original_id, recovered_id, session_hash)
+def comparison(original_id: str, recovered_id: str, include_progress: bool = False, session_hash: str = Depends(require_session)) -> dict:
+    result = build_comparison(original_id, recovered_id, session_hash, include_progress)
+    progress = result["comparison"].pop("resurrection_progress", None)
+    return {**result, "resurrection_progress": progress} if include_progress else result
 
 
-def build_comparison(original_id: str, recovered_id: str, session_hash: str) -> dict:
+def build_comparison(original_id: str, recovered_id: str, session_hash: str, include_progress: bool = False) -> dict:
     original = ownership.get_owned_project(original_id, session_hash)
     recovered = ownership.get_owned_project(recovered_id, session_hash)
     if storage.version_root(original_id) != storage.version_root(recovered_id):
         raise HTTPException(409, "Select snapshots from the same repository version family")
     metadata = lambda project: {key: project[key] for key in ('id', 'name', 'created_at')}
-    return {"original": metadata(original), "recovered": metadata(recovered), "comparison": compare_snapshots(original['analysis'], recovered['analysis'])}
+    return {"original": metadata(original), "recovered": metadata(recovered), "comparison": compare_snapshots(original['analysis'], recovered['analysis'], include_progress)}
 
 
 @router.get('/projects/{original_id}/comparisons/{recovered_id}/report')

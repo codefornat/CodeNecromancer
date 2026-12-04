@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import contextmanager
 from collections.abc import Iterator, Sequence
@@ -129,8 +130,9 @@ def mark_stale(repair_ids: Sequence[str]) -> int:
             chunk = ids[start : start + _CHUNK]
             marks = ",".join("?" * len(chunk))
             changed += conn.execute(
-                f"UPDATE repairs SET status = ? WHERE status = ? AND id IN ({marks})",  # noqa: S608 - placeholders only
-                [RepairStatus.STALE.value, RepairStatus.PROPOSED.value, *chunk],
+                f"UPDATE repairs SET status = ?, decided_at = COALESCE(decided_at, ?) "  # noqa: S608 - placeholders only
+                f"WHERE status = ? AND id IN ({marks})",
+                [RepairStatus.STALE.value, _utc_now(), RepairStatus.PROPOSED.value, *chunk],
             ).rowcount
     return changed
 
@@ -158,7 +160,74 @@ def set_status(workspace_id: str, repair_id: str, new_status: RepairStatus | str
     return get_repair(workspace_id, repair_id)
 
 
+def find_repair(repair_id: str) -> Repair | None:
+    """The repair by id alone (the caller resolves ownership through its workspace)."""
+    with _db() as conn:
+        row = conn.execute("SELECT * FROM repairs WHERE id = ?", (repair_id,)).fetchone()
+    return _to_repair(row) if row else None
+
+
+def dependents(workspace_id: str, file: str, apply_seq: int) -> list[str]:
+    """Accepted repairs on the same file applied after ``apply_seq``, in reverse apply order."""
+    with _db() as conn:
+        rows = conn.execute(
+            "SELECT id FROM repairs WHERE workspace_id = ? AND file = ? AND status = 'accepted' AND apply_seq > ? "
+            "ORDER BY apply_seq DESC", (workspace_id, file, apply_seq),
+        ).fetchall()
+    return [r["id"] for r in rows]
+
+
+def get_backup(workspace_id: str, repair_id: str) -> tuple[str | None, str | None]:
+    """``(backup_ref, backup_sha256)`` recorded when the repair was accepted."""
+    with _db() as conn:
+        row = conn.execute("SELECT backup_ref, backup_sha256 FROM repairs WHERE workspace_id = ? AND id = ?",
+                           (workspace_id, repair_id)).fetchone()
+    return (row["backup_ref"], row["backup_sha256"]) if row else (None, None)
+
+
+def reject(workspace_id: str, repair_id: str) -> Repair | None:
+    """proposed -> rejected (status and decided_at only)."""
+    return set_status(workspace_id, repair_id, RepairStatus.REJECTED)
+
+
+def count_by_status(workspace_id: str, status: RepairStatus) -> int:
+    with _db() as conn:
+        return conn.execute("SELECT COUNT(*) FROM repairs WHERE workspace_id = ? AND status = ?",
+                            (workspace_id, status.value)).fetchone()[0]
+
+
+def history(workspace_id: str) -> list[dict]:
+    """Change history ordered by time: one entry per decision.
+
+    Rejections and stale marks come from the repair row; accepts and rollbacks come from committed
+    journal rows, so an accepted-then-rolled-back repair shows both events.
+    """
+    events: list[dict] = []
+    with _db() as conn:
+        repairs = {r["id"]: r for r in conn.execute(
+            "SELECT id, file, rule_id, status, decided_at, apply_seq FROM repairs WHERE workspace_id = ?",
+            (workspace_id,)).fetchall()}
+        journal = conn.execute(
+            "SELECT repair_ids, op_type, apply_seq, committed_at FROM operation_journal "
+            "WHERE workspace_id = ? AND state = 'committed' AND committed_at IS NOT NULL", (workspace_id,),
+        ).fetchall()
+    for r in repairs.values():
+        if r["status"] in ("rejected", "stale") and r["decided_at"]:
+            events.append({"repair_id": r["id"], "file": r["file"], "kind": _kind(r["rule_id"]),
+                           "decision": r["status"], "at": r["decided_at"], "apply_seq": r["apply_seq"]})
+    for j in journal:
+        for rid in json.loads(j["repair_ids"]):
+            r = repairs.get(rid)
+            if r is None:
+                continue
+            events.append({"repair_id": rid, "file": r["file"], "kind": _kind(r["rule_id"]),
+                           "decision": "accepted" if j["op_type"] == "apply" else "rolled_back",
+                           "at": j["committed_at"], "apply_seq": j["apply_seq"] if j["op_type"] == "apply" else r["apply_seq"]})
+    events.sort(key=lambda e: (e["at"], e["apply_seq"] or 0, e["repair_id"]))
+    return events
+
+
 __all__ = [
-    "ALLOWED_TRANSITIONS", "InvalidTransition",
-    "get_repair", "insert_repair", "list_repairs", "mark_stale", "set_status",
+    "ALLOWED_TRANSITIONS", "InvalidTransition", "count_by_status", "dependents", "find_repair", "get_backup",
+    "get_repair", "history", "insert_repair", "list_repairs", "mark_stale", "reject", "set_status",
 ]

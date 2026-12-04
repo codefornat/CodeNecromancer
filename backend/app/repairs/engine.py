@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from fastapi import HTTPException
 
-from app import storage, workspace
+from app import sessions, storage, workspace
 from app.analysis import analyze
 from app.config import settings
 from app.repairs import store
@@ -204,6 +204,7 @@ def generate_repairs(workspace_id: str, session_hash: str, use_ai: bool = False)
     del session_hash  # ownership is enforced by the caller; reserved for AI attribution
     _reject_ai(use_ai)
     with workspace.workspace_mutation(workspace_id) as handle:
+        workspace.require_not_degraded(workspace_id)
         files = _read_working(workspace_id)
         hashes = {p: workspace._sha256(d) for p, d in files.items()}
         out = GenerationResult()
@@ -224,6 +225,7 @@ def regenerate_stale(workspace_id: str, session_hash: str) -> dict:
     """
     del session_hash
     with workspace.workspace_mutation(workspace_id) as handle:
+        workspace.require_not_degraded(workspace_id)
         files = _read_working(workspace_id)
         hashes = {p: workspace._sha256(d) for p, d in files.items()}
         out = GenerationResult()
@@ -257,4 +259,165 @@ def regenerate_stale(workspace_id: str, session_hash: str) -> dict:
     return result
 
 
-__all__ = ["GenerationResult", "bulk_acceptable", "classify_risk", "generate_repairs", "regenerate_stale"]
+# --- accept, reject, rollback (task 4.4) ------------------------------------------------------
+#
+# The repairs table stores only the changed region (original_code / proposed_code), not the full new
+# file. Accept therefore REGENERATES the new bytes deterministically from the CURRENT file with
+# ``find_candidates`` for that one finding and requires the result to equal the stored regions;
+# otherwise the repair is marked stale (409). Because the file hash already equals ``base_sha256``,
+# this reproduces exactly the bytes that were validated when the repair was proposed.
+
+class DependentRepairs(HTTPException):
+    """409 dependent_repairs; ``dependents`` lists repair ids in reverse apply order."""
+
+    def __init__(self, dependents: list[str]) -> None:
+        super().__init__(409, detail={"code": "dependent_repairs",
+                                      "message": "Later accepted repairs on this file must be rolled back first."})
+        self.dependents = dependents
+
+
+def _err(status: int, code: str, message: str) -> HTTPException:
+    return HTTPException(status_code=status, detail={"code": code, "message": message})
+
+
+def find_repair(repair_id: str) -> Repair:
+    repair = store.find_repair(repair_id)
+    if repair is None:
+        raise _err(404, "repair_not_found", "Repair not found.")
+    return repair
+
+
+def _fresh(repair_id: str) -> Repair:
+    """Re-read the repair under the lock (state may have changed while waiting for it)."""
+    return find_repair(repair_id)
+
+
+def _current_bytes(repair: Repair) -> bytes | None:
+    path = workspace.resolve_path(repair.workspace_id, repair.file)  # reparse-point and confinement checks
+    return path.read_bytes() if path.is_file() else None
+
+
+def _mark_stale(repair: Repair, message: str) -> HTTPException:
+    store.mark_stale([repair.id])
+    return _err(409, "stale", message)
+
+
+def _require_proposed(repair: Repair) -> None:
+    if repair.status is RepairStatus.STALE:
+        raise _err(409, "stale", "This repair is stale; regenerate it against the current file.")
+    if repair.status is not RepairStatus.PROPOSED:
+        raise _err(409, "invalid_state", f"The repair is {repair.status.value}, not proposed.")
+
+
+def _rebuild(repair: Repair, source: bytes) -> Candidate | None:
+    finding = {"file": repair.file, "rule_id": repair.rule_id, "symbol_id": repair.symbol_id}
+    for cand in find_candidates(repair.file, source, [finding]):
+        if (cand.rule_id, cand.symbol_id, cand.kind) == (repair.rule_id, repair.symbol_id, repair.kind) \
+                and cand.original_code == repair.original_code and cand.proposed_code == repair.proposed_code:
+            return cand
+    return None
+
+
+def preview_new_bytes(repair: Repair, source: bytes) -> bytes | None:
+    """The bytes ``accept_repair`` would write for ``source``, or None when it cannot be rebuilt.
+
+    Read only: no lock, journal, backup or file write. The caller decides whether the hash must match.
+    """
+    cand = _rebuild(repair, source)
+    return cand.new_bytes if cand is not None else None
+
+
+def _replace_file(
+    handle: workspace.LeaseHandle, session_hash: str, op_type: str, repair: Repair, old: bytes, new: bytes
+) -> None:
+    """Quota -> backup -> journal -> temp write -> epoch check -> os.replace -> file_replaced -> DB commit.
+
+    A failure leaves the journal row open on purpose: reconciliation (next lease acquisition or
+    startup) finishes or aborts it from the file hash, so no failure point can leave a half state.
+    """
+    wid, delta, op_id = handle.workspace_id, len(new) - len(old), str(uuid.uuid4())
+    held, committed = [], False
+    try:
+        for kind, size in (("growth", max(0, delta)), ("backup", len(old)), ("journal", workspace.JOURNAL_ROW_BYTES)):
+            held.append(sessions.reserve(session_hash, kind, size, 0, wid))
+        ref, backup_sha = workspace.write_backup(handle, op_id, old)
+        pre, post = workspace._sha256(old), workspace._sha256(new)
+        try:
+            journal_id = workspace.begin_journal(handle, op_type, [repair.id], repair.file, pre, post, ref, backup_sha, op_id)
+        except BaseException:
+            workspace.delete_backup(wid, op_id)
+            raise
+        written = workspace.atomic_write(handle, repair.file, new)  # re-checks the epoch before os.replace
+        if written != post:
+            raise _err(500, "write_mismatch", "The written file does not match the expected hash.")
+        workspace.mark_file_replaced(journal_id)
+        workspace.commit_journal(journal_id, handle, bytes_adjust=min(0, delta))
+        committed = True
+    finally:
+        for reservation in held:
+            sessions.release(reservation.id, committed)
+
+
+def accept_repair(repair_id: str, session_hash: str, confirm_behaviour_impact: bool = False) -> Repair:
+    """Apply one proposed repair atomically. Order: lease, reconcile, degraded check, path, hash, confirmation,
+    validation, quota, backup, journal, temp write, epoch check, replace, journal, DB commit."""
+    workspace_id = find_repair(repair_id).workspace_id
+    with workspace.workspace_mutation(workspace_id) as handle:  # lease, then reconcile pending operations
+        workspace.require_not_degraded(workspace_id)
+        repair = _fresh(repair_id)
+        _require_proposed(repair)
+        source = _current_bytes(repair)
+        if source is None or workspace._sha256(source) != repair.base_sha256:
+            raise _mark_stale(repair, "The file changed since this repair was proposed.")
+        if repair.behaviour_impact is BehaviourImpact.POTENTIALLY_CHANGING and confirm_behaviour_impact is not True:
+            raise _err(422, "confirmation_required", "This repair may change behaviour; explicit confirmation is required.")
+        cand = _rebuild(repair, source)
+        if cand is None:
+            raise _mark_stale(repair, "The repair can no longer be reproduced from the current file.")
+        result = validate_candidate(cand, source)
+        if not result["ok"]:
+            raise _err(422, "validation_failed", "The repair failed syntax or structural validation; the file is unchanged.")
+        _replace_file(handle, session_hash, "apply", repair, source, cand.new_bytes)
+        _touch(workspace_id)
+    logger.info("repair accepted workspace=%s repair=%s", workspace_id, repair_id)
+    return _fresh(repair_id)
+
+
+def reject_repair(repair_id: str, session_hash: str) -> Repair:
+    """proposed -> rejected. No file is read or written."""
+    del session_hash
+    workspace_id = find_repair(repair_id).workspace_id
+    with workspace.workspace_mutation(workspace_id):
+        workspace.require_not_degraded(workspace_id)
+        _require_proposed(_fresh(repair_id))
+        store.reject(workspace_id, repair_id)
+        _touch(workspace_id)
+    return _fresh(repair_id)
+
+
+def rollback_repair(repair_id: str, session_hash: str) -> Repair:
+    """Restore the exact backup bytes of an accepted repair (no decoding)."""
+    workspace_id = find_repair(repair_id).workspace_id
+    with workspace.workspace_mutation(workspace_id) as handle:
+        workspace.require_not_degraded(workspace_id)
+        repair = _fresh(repair_id)
+        if repair.status is not RepairStatus.ACCEPTED or repair.apply_seq is None:
+            raise _err(409, "invalid_state", f"The repair is {repair.status.value}, not accepted.")
+        later = store.dependents(workspace_id, repair.file, repair.apply_seq)
+        if later:
+            raise DependentRepairs(later)
+        current = _current_bytes(repair)
+        if current is None or workspace._sha256(current) != repair.post_sha256:
+            raise _err(409, "rollback_conflict", "The file changed after this repair was applied; nothing was written.")
+        ref, backup_sha = store.get_backup(workspace_id, repair_id)
+        prior = workspace.read_backup(workspace_id, ref or "", backup_sha or "")
+        _replace_file(handle, session_hash, "rollback", repair, current, prior)
+        _touch(workspace_id)
+    logger.info("repair rolled back workspace=%s repair=%s", workspace_id, repair_id)
+    return _fresh(repair_id)
+
+
+__all__ = [
+    "DependentRepairs", "GenerationResult", "accept_repair", "bulk_acceptable", "classify_risk", "find_repair",
+    "generate_repairs", "reject_repair", "regenerate_stale", "rollback_repair",
+]
