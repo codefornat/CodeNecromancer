@@ -6,7 +6,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    autoDeploy: false
+    autoDeploy: true
     envVars:
       - key: NECROMANCER_DEPLOYMENT_MODE
         value: public
@@ -25,4 +25,7 @@ services:
       # CORS_ORIGINS is intentionally not set: the SPA and API share one origin and the
       # app adds its own origin to the CSRF allow-list. Set it only if a separate
       # frontend origin is added later (JSON array, e.g. ["https://app.example.com"]).
-      # PORT is provided by Render.
+      # The container listens on $PORT. Pinned to Render's default so the app and Render's
+      # health check always agree.
+      - key: PORT
+        value: "10000"

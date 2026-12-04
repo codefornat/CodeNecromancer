@@ -34,17 +34,15 @@ COPY --from=frontend-build /build/frontend/dist /app/frontend/dist
 ENV NECROMANCER_DEPLOYMENT_MODE=public \
     NECROMANCER_WORKSPACE_DIR=/data/workspaces \
     DATABASE_PATH=/data/projects.sqlite3 \
-    NECROMANCER_FRONTEND_DIST=/app/frontend/dist \
-    PORT=8000
+    NECROMANCER_FRONTEND_DIST=/app/frontend/dist
 
 WORKDIR /app/backend
 USER necromancer
-VOLUME ["/data"]
-EXPOSE 8000
+EXPOSE 10000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["python", "-c", "import os,urllib.request as u; u.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT','8000'), timeout=4)"]
+  CMD ["python", "-c", "import os,urllib.request as u; u.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT','10000'), timeout=4)"]
 
 # Single worker is mandatory in public mode (in-memory rate limits and locks).
 # NECROMANCER_SESSION_SECRET (>= 32 bytes) must be supplied at runtime; startup fails without it.
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
