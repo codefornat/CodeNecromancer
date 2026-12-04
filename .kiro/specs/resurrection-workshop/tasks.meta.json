@@ -701,6 +701,11 @@
         "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
         "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
         "timestamp": 1796407177996
+      },
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796413644896
       }
     ],
     "8.10 Update `KIRO_USAGE.md`": [
@@ -713,6 +718,13 @@
         "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
         "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
         "timestamp": 1796413326972
+      }
+    ],
+    "8. M8: Guided demonstration, Kiro hooks, security tests and final verification (depends on M6 and M5; independent of M7)": [
+      {
+        "executionId": "ba03de6f-904d-47e2-a5b9-90775093ee8f",
+        "chatSessionId": "sess_e86547f4-84c0-4d60-b07a-c2807fe1605f",
+        "timestamp": 1796413645047
       }
     ]
   }

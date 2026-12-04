@@ -280,7 +280,7 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
     - Run the deterministic flow tests with Ollama not running to confirm M7 did not change them. If the user skips M7, record "M7 skipped" and continue to M8. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 10.5, 12.1, 8.7_
 
-- [ ] 8. M8: Guided demonstration, Kiro hooks, security tests and final verification (depends on M6 and M5; independent of M7)
+- [x] 8. M8: Guided demonstration, Kiro hooks, security tests and final verification (depends on M6 and M5; independent of M7)
   - [x] 8.1 Extend the demo repository and add `backend/app/demo_workshop.py`
     - Edit files under `backend/demo/flawed_project/` (modules stay at 4 or more) so the demo has at least one function or class without a docstring (score-moving), plus an unused import (in `isolated.py`, not the syntax-broken `broken.py`), trailing whitespace in `legacy.py` and a file lacking a final newline. Use no fabricated values.
     - `ensure_demo_workspace(session_id)` copies the read-only demo into a per-session workspace through `create_workspace`. The demo source is never modified.
@@ -314,7 +314,7 @@ Commands assume Windows PowerShell from the repository root. Backend: `backend\.
   - [x] 8.10 Update `KIRO_USAGE.md`
     - Add only Kiro features actually used in Phase 4A (spec workflow, steering, hooks that fired, subagents if used). Label any planned but unused feature as not used or omit it. Record the hook format that was accepted.
     - _Requirements: 1.4, 1.5, 9.6_
-  - [-] 8.11 Checkpoint - final verification and report
+  - [x] 8.11 Checkpoint - final verification and report
     - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests -q` (expect exit 0, all pre-existing and new tests, Hypothesis tests at 100 or more examples), then in `frontend` `npm.cmd run build` and `npm.cmd run lint` (expect exit 0). Run `git status` and `git check-ignore -v .kiro/` (expect no output).
     - Walk the guided demo once with Ollama stopped and confirm every step completes. Write a final report listing actual test counts, build and lint results, hook outcomes, skipped items (for example M7) and known limitations. Stop after Phase 4A. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 12.1, 12.5, 12.6, 10.5, 8.7_
